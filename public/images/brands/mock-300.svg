@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#12121c"/>
+  <clipPath id="crop3"><rect x="120" y="50" width="560" height="310" rx="18"/></clipPath>
+  <g clip-path="url(#crop3)">
+    <rect x="120" y="50" width="560" height="310" fill="#7b1fa2"/>
+    <rect x="120" y="50" width="560" height="60" fill="#ffd54f"/>
+    <rect x="120" y="270" width="560" height="90" fill="#ffffff"/>
+    <g fill="#111111">
+      <rect x="170" y="290" width="6" height="50"/><rect x="184" y="290" width="3" height="50"/>
+      <rect x="195" y="290" width="9" height="50"/><rect x="212" y="290" width="4" height="50"/>
+      <rect x="224" y="290" width="7" height="50"/><rect x="239" y="290" width="3" height="50"/>
+      <rect x="250" y="290" width="10" height="50"/><rect x="268" y="290" width="5" height="50"/>
+    </g>
+    <circle cx="560" cy="180" r="70" fill="#ffffff" opacity="0.9"/>
+    <text x="560" y="192" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-weight="bold" fill="#7b1fa2">?</text>
+  </g>
+  <text x="400" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#9d9db6">MOCK · ČÁST OBALU PRODUKTU</text>
+  <text x="400" y="455" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#5c5c74">nahraďte fotkou detailu packagingu</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#12121c"/>
+  <g font-family="Arial, sans-serif">
+    <g transform="translate(60 60)">
+      <rect width="200" height="160" rx="12" fill="#1c1c2c" stroke="#3a3a52"/>
+      <rect x="55" y="35" width="90" height="90" fill="none" stroke="#e8635a" stroke-width="3"/>
+      <text x="16" y="28" font-size="20" font-weight="bold" fill="#f5b53f">1.</text>
+      <text x="100" y="150" text-anchor="middle" font-size="13" fill="#9d9db6">čtverec papíru</text>
+    </g>
+    <g transform="translate(300 60)">
+      <rect width="200" height="160" rx="12" fill="#1c1c2c" stroke="#3a3a52"/>
+      <polygon points="55,125 145,125 100,35" fill="none" stroke="#e8635a" stroke-width="3"/>
+      <text x="16" y="28" font-size="20" font-weight="bold" fill="#f5b53f">2.</text>
+      <text x="100" y="150" text-anchor="middle" font-size="13" fill="#9d9db6">přeložit úhlopříčně</text>
+    </g>
+    <g transform="translate(540 60)">
+      <rect width="200" height="160" rx="12" fill="#1c1c2c" stroke="#3a3a52"/>
+      <polygon points="55,120 100,45 145,120 100,95" fill="none" stroke="#e8635a" stroke-width="3"/>
+      <text x="16" y="28" font-size="20" font-weight="bold" fill="#f5b53f">3.</text>
+      <text x="100" y="150" text-anchor="middle" font-size="13" fill="#9d9db6">základní forma</text>
+    </g>
+    <g transform="translate(60 260)">
+      <rect width="200" height="160" rx="12" fill="#1c1c2c" stroke="#3a3a52"/>
+      <polygon points="60,120 100,40 140,120 118,80 82,80" fill="none" stroke="#e8635a" stroke-width="3"/>
+      <text x="16" y="28" font-size="20" font-weight="bold" fill="#f5b53f">4.</text>
+      <text x="100" y="150" text-anchor="middle" font-size="13" fill="#9d9db6">křídla</text>
+    </g>
+    <g transform="translate(300 260)">
+      <rect width="200" height="160" rx="12" fill="#1c1c2c" stroke="#3a3a52"/>
+      <polygon points="55,110 105,60 150,95 125,120" fill="none" stroke="#e8635a" stroke-width="3"/>
+      <line x1="105" y1="60" x2="118" y2="40" stroke="#e8635a" stroke-width="3"/>
+      <text x="16" y="28" font-size="20" font-weight="bold" fill="#f5b53f">5.</text>
+      <text x="100" y="150" text-anchor="middle" font-size="13" fill="#9d9db6">hlava + ocas</text>
+    </g>
+    <g transform="translate(540 260)">
+      <rect width="200" height="160" rx="12" fill="#1c1c2c" stroke="#f5b53f"/>
+      <polygon points="55,115 95,55 145,90 120,115 85,100" fill="#e8635a"/>
+      <text x="16" y="28" font-size="20" font-weight="bold" fill="#f5b53f">6.</text>
+      <text x="100" y="150" text-anchor="middle" font-size="13" fill="#9d9db6">hotovo!</text>
+    </g>
+  </g>
+  <text x="400" y="470" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#5c5c74">MOCK NÁVOD — vidí jen moderátor · nahraďte vlastním návodem</text>
+</svg>

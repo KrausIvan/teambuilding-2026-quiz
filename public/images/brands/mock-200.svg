@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#12121c"/>
+  <clipPath id="crop"><rect x="150" y="60" width="500" height="300" rx="18"/></clipPath>
+  <g clip-path="url(#crop)">
+    <rect x="150" y="60" width="500" height="300" fill="#f8f8f8"/>
+    <circle cx="330" cy="290" r="150" fill="none" stroke="#1a73e8" stroke-width="52"/>
+    <circle cx="520" cy="150" r="95" fill="#fbbc05"/>
+    <rect x="470" y="270" width="220" height="70" rx="35" fill="#34a853"/>
+  </g>
+  <text x="400" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#9d9db6">MOCK · VÝŘEZ LOGA</text>
+  <text x="400" y="455" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#5c5c74">nahraďte vlastním výřezem loga</text>
+</svg>

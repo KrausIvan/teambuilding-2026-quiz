@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#12121c"/>
+  <clipPath id="crop4"><rect x="180" y="40" width="440" height="330" rx="18"/></clipPath>
+  <g clip-path="url(#crop4)">
+    <rect x="180" y="40" width="440" height="330" fill="#0a0a0a"/>
+    <text x="120" y="430" font-family="Georgia, 'Times New Roman', serif" font-size="520" font-style="italic" font-weight="bold" fill="#f5f0e8">a</text>
+    <rect x="180" y="330" width="440" height="14" fill="#c8a24a"/>
+  </g>
+  <text x="400" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="bold" fill="#9d9db6">MOCK · DETAIL BRAND IDENTITY (FONT)</text>
+  <text x="400" y="455" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" fill="#5c5c74">nejtěžší úroveň — typografie / vzor / detail</text>
+</svg>
