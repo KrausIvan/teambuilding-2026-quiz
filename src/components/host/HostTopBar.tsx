@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   ExternalLink,
   Flame,
   History,
@@ -67,6 +68,15 @@ export function HostTopBar({ setUi }: { setUi: SetHostUi }) {
       </button>
 
       <div className="ml-auto flex items-center gap-1.5">
+        <button
+          onClick={() => setUi((u) => ({ ...u, guide: !u.guide }))}
+          className="flex items-center gap-1.5 rounded-lg border border-accent/50 bg-accent/10 px-2.5 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent/20"
+          title="Moderátorský tahák — pravidla, checklist, připravenost"
+        >
+          <BookOpen size={14} />
+          TAHÁK
+        </button>
+
         <button
           onClick={() => dispatch({ type: "UNDO" })}
           disabled={!lastUndo}

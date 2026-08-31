@@ -133,24 +133,38 @@ Chybějící obrázek hru neshodí — host uvidí cestu k souboru, projektor el
 
 ## Audio otázka (ZNĚLKY)
 
-1. Vložte mp3 do `public/audio/questions/` — očekávané názvy: `znelka-100.mp3`
-   až `znelka-400.mp3` (pak není potřeba měnit nic v kódu).
-2. Nebo použijte vlastní název a upravte `audioSrc`:
+Finální znělky pouští **moderátor externě** — zvuk není v aplikaci. U každé
+otázky je host-only YouTube odkaz, který se v host UI zobrazí jako velké
+tlačítko **OTEVŘÍT ZVUK** (nová záložka):
 
 ```ts
 {
   type: "audio",
-  audioSrc: "/audio/questions/moje-znelka.mp3",
-  answer: "Netflix",
+  answer: "Windows XP",
+  answerDisplay: "WINDOWS XP",
+  explanation: "Tento startovací zvuk doprovázel systém Windows XP…",
+  timeLimit: 15,
+  moderator: {
+    links: [{
+      label: "Otevřít zvuk na YouTube",
+      url: "https://www.youtube.com/watch?v=…",
+      status: "ready",
+      primary: true,   // ← z tohoto odkazu se udělá tlačítko OTEVŘÍT ZVUK
+      note: "Pustit pouze zvuk. Hráči nesmí vidět video ani název.",
+    }],
+  },
 },
 ```
 
-Dokud soubor chybí: host vidí **„Audio asset pending“** a PLAY přehraje náhradní
-syntetický tón (player jde otestovat i bez souborů). Na projektoru se nikdy
-nezobrazuje název souboru ani odpověď — jen vizualizace přehrávání.
+Projektor u znělek ukáže jen zadání, veřejná pravidla a časomíru — žádný
+přehrávač, žádnou URL, žádný název videa.
 
-Počet povolených REPLAY (default 1) změníte v nastavení hry nebo v
-`src/content/config.ts` → `audioMaxReplays`.
+**Chcete zvuk přehrávat přímo z aplikace?** Vložte mp3 do
+`public/audio/questions/` a doplňte otázce `audioSrc`. Tím se zapne vestavěný
+přehrávač: host dostane PŘEHRÁT / STOP / PŘEHRÁT ZNOVU a projektor neutrální
+vizualizaci. Když soubor chybí, host vidí **„Audio asset pending“** a přehraje
+se náhradní syntetický tón. Počet povolených REPLAY (default 1) změníte
+v nastavení hry nebo v `src/content/config.ts` → `audioMaxReplays`.
 
 ## Trapárny a Hledej
 

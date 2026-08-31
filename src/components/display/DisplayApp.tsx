@@ -12,6 +12,7 @@ import {
   DisplayMinigameResults,
   DisplayPregame,
   DisplayRoundComplete,
+  DisplayRules,
   DisplayTeams,
 } from "@/components/display/screens";
 import type { GameState, ResolutionFlash } from "@/lib/types";
@@ -66,6 +67,8 @@ function PhaseScreen({ state }: { state: GameState }) {
     case "pregame":
       return state.pregameStep === "teams" ? (
         <DisplayTeams state={state} />
+      ) : state.pregameStep === "rules" ? (
+        <DisplayRules />
       ) : (
         <DisplayPregame />
       );
@@ -116,7 +119,10 @@ function FlashInner({ flash, state }: { flash: ResolutionFlash; state: GameState
 
   let word: string;
   let color: string;
-  if (flash.outcome === "correct") {
+  if (flash.word) {
+    word = flash.word;
+    color = flash.delta < 0 ? "var(--danger)" : "var(--success)";
+  } else if (flash.outcome === "correct") {
     word = isTask ? "SPLNĚNO" : "SPRÁVNĚ";
     color = "var(--success)";
   } else if (flash.outcome === "wrong") {

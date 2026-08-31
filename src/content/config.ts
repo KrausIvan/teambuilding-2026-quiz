@@ -18,6 +18,9 @@ export const TIMER_WARNING_SECONDS = 5;
 /** Délka úvodní „ZEM JE LÁVA!“ animace před odpočtem (ms). */
 export const LAVA_INTRO_MS = 1800;
 
+/** Rap Battle — délka přípravy i každého ze dvou rapových kol (s). */
+export const RAP_BATTLE_SECONDS = 30;
+
 export const DEFAULT_SETTINGS: GameSettings = {
   defaultQuestionTimeSeconds: 20,
   wrongPenaltyFactor: 0.5,
@@ -63,5 +66,21 @@ export const PREGAME_CONTENT = {
 
 /** Cesty k vlastním audio souborům (pokud neexistují, hraje se syntetický fallback). */
 export const AUDIO_PATHS = {
-  lava: "/audio/events/lava.mp3",
+  lava: "/audio/events/the-floor-is-lava.mp3",
+};
+
+/**
+ * Veřejné vysvětlení hry — promítá se v pre-game krokem JAK SE HRAJE.
+ * Záměrně bez detailů Trapáren a bez Zem je láva (surprise mechaniky).
+ */
+export const PUBLIC_RULES = {
+  title: "JAK SE HRAJE",
+  lines: [
+    "Hrají 4 týmy — sbíráte body.",
+    "Tým na tahu vybere kategorii a hodnotu (100–400).",
+    "Správná odpověď body přidá, špatná odečte polovinu hodnoty.",
+    "Po každém kole přijde minihra pro všechny týmy najednou.",
+    "Hraje se 5 kol — finální minihra má nejvyšší sázky.",
+    "Čekejte nečekané…",
+  ],
 };

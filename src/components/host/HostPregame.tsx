@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Play } from "lucide-react";
 import { Button } from "@/components/common/Button";
-import { PREGAME_CONTENT } from "@/content/config";
+import { PREGAME_CONTENT, PUBLIC_RULES } from "@/content/config";
 import { sound } from "@/lib/audio";
 import { useHost } from "@/lib/host-context";
 import { cn } from "@/lib/util";
@@ -25,7 +25,11 @@ export function HostPregame() {
           <p className="mt-1 text-sm text-ink-dim">
             Projektor teď ukazuje{" "}
             <b className="text-ink">
-              {step === "instructions" ? "instrukce aktivity" : "přehled týmů"}
+              {step === "instructions"
+                ? "instrukce aktivity"
+                : step === "teams"
+                  ? "přehled týmů"
+                  : "pravidla hry (JAK SE HRAJE)"}
             </b>
             . Aktivita se neboduje.
           </p>
@@ -33,6 +37,7 @@ export function HostPregame() {
         <div className="flex gap-1.5">
           <StepDot active={step === "instructions"} label="1 · Instrukce" />
           <StepDot active={step === "teams"} label="2 · Týmy" />
+          <StepDot active={step === "rules"} label="3 · Jak se hraje" />
         </div>
       </header>
 
@@ -68,7 +73,7 @@ export function HostPregame() {
           </div>
           <p className="mt-4 text-sm italic text-ink-dim">{PREGAME_CONTENT.outro}</p>
         </div>
-      ) : (
+      ) : step === "teams" ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {state.teams.map((t) => (
             <div
@@ -88,6 +93,21 @@ export function HostPregame() {
             </div>
           ))}
         </div>
+      ) : (
+        <div className="rounded-2xl border border-line bg-surface p-6">
+          <div className="font-display text-lg text-accent">{PUBLIC_RULES.title}</div>
+          <ol className="mt-3 space-y-1.5">
+            {PUBLIC_RULES.lines.map((line, i) => (
+              <li key={line} className="flex gap-2 text-sm">
+                <span className="font-display text-ink-dim">{i + 1}.</span>
+                {line}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-xs text-ink-dim">
+            Přečti nahlas — detaily trapáren a překvapení záměrně neprozrazujeme.
+          </p>
+        </div>
       )}
 
       <footer className="mt-6 flex flex-wrap items-center gap-3">
@@ -106,13 +126,28 @@ export function HostPregame() {
               <ArrowRight size={18} />
             </Button>
           </>
+        ) : step === "teams" ? (
+          <>
+            <Button
+              variant="ghost"
+              onClick={() => dispatch({ type: "PREGAME_SHOW_INSTRUCTIONS" })}
+            >
+              <ArrowLeft size={16} />
+              Zpět na instrukce
+            </Button>
+            <Button
+              variant="secondary"
+              size="lg"
+              onClick={() => dispatch({ type: "PREGAME_SHOW_RULES" })}
+            >
+              ZOBRAZIT JAK SE HRAJE
+              <ArrowRight size={18} />
+            </Button>
+          </>
         ) : (
-          <Button
-            variant="ghost"
-            onClick={() => dispatch({ type: "PREGAME_SHOW_INSTRUCTIONS" })}
-          >
+          <Button variant="ghost" onClick={() => dispatch({ type: "PREGAME_SHOW_TEAMS" })}>
             <ArrowLeft size={16} />
-            Zpět na instrukce
+            Zpět na týmy
           </Button>
         )}
         <Button

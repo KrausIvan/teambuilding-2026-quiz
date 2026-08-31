@@ -41,6 +41,26 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
+/* ---- ZNĚLKY: společná pravidla a průběh (stejné pro všechny 4 otázky) ---- */
+
+/** Veřejná pravidla — zobrazují se hráčům na projektoru. */
+const ZNELKA_RULES = [
+  "Poslouchejte pozorně.",
+  "Znělku můžete slyšet maximálně dvakrát.",
+];
+
+/** Postup pro moderátora — nikdy se nezobrazí na projektoru. */
+const ZNELKA_FLOW = [
+  "Otevřít zvuk tlačítkem OTEVŘÍT ZVUK (otevře se v nové záložce).",
+  "Přehrát pouze zvuk — hráči nesmí vidět obrazovku ani název videa.",
+  "Vrátit se do aplikace a spustit časomíru.",
+  "Na vyžádání povolit jeden jediný replay.",
+  "Po odpovědi kliknout UKÁZAT ODPOVĚĎ a pak SPRÁVNĚ / ŠPATNĚ.",
+];
+
+/** Čas na odpověď po přehrání znělky (s). */
+const ZNELKA_TIME_LIMIT = 15;
+
 export const QUESTIONS: Question[] = [
   // ===================== ZNAČKY (image) =====================
   {
@@ -102,85 +122,248 @@ export const QUESTIONS: Question[] = [
     type: "text",
     prompt: "Kolik srdcí má chobotnice?",
     answer: "3",
-    explanation: "Dvě žaberní srdce a jedno systémové.",
-    mock: true,
+    answerDisplay: "3 SRDCE",
+    explanation:
+      "Chobotnice má tři srdce. Dvě pumpují krev přes žábry a třetí rozvádí okysličenou krev do zbytku těla.",
+    answerImageSrc: "/images/questions/wtf/octopus.webp",
+    answerImageAlt: "Chobotnice",
+    timeLimit: 20,
+    moderator: {
+      preparation: ["Ověřit, že je připravený reveal obrázek."],
+      links: [
+        {
+          label: "Reveal obrázek — chobotnice",
+          status: "ready",
+          note: "Asset: /images/questions/wtf/octopus.webp",
+        },
+      ],
+      evaluation: ["Uznat odpovědi: 3, tři."],
+    },
   },
   {
     id: "wtf-200",
     categoryId: "wtf",
     points: 200,
     type: "text",
-    prompt: "Které zvíře produkuje trus ve tvaru téměř pravidelných kostek?",
-    answer: "Vombat",
-    explanation: "Kostky se nekutálejí — vombat jimi značkuje území.",
-    mock: true,
+    prompt: "Která země má jako své národní zvíře jednorožce?",
+    answer: "Skotsko",
+    answerDisplay: "SKOTSKO",
+    explanation:
+      "Jednorožec je skotským národním symbolem už po staletí. V heraldice symbolizoval sílu, čistotu a nezávislost.",
+    answerImageSrc: "/images/questions/wtf/scotland-unicorn.webp",
+    answerImageAlt: "Skotský heraldický jednorožec",
+    timeLimit: 20,
+    moderator: {
+      preparation: ["Ověřit, že je připravený reveal obrázek."],
+      links: [
+        {
+          label: "Reveal obrázek — skotský jednorožec",
+          status: "ready",
+          note: "Asset: /images/questions/wtf/scotland-unicorn.webp",
+        },
+      ],
+      evaluation: ["Uznat odpovědi: Skotsko, Scotland."],
+    },
   },
   {
     id: "wtf-300",
     categoryId: "wtf",
     points: 300,
     type: "text",
-    prompt: "Která země má jako své národní zvíře jednorožce?",
-    answer: "Skotsko",
-    explanation: "Jednorožec je oficiálním národním zvířetem Skotska už od 15. století.",
-    mock: true,
+    prompt:
+      "Který lidský orgán má mimořádnou schopnost obnovit svou původní velikost i po odstranění velké části?",
+    answer: "Játra",
+    answerDisplay: "JÁTRA",
+    explanation:
+      "Játra mají mimořádnou regenerační schopnost. Po odstranění části může zbývající tkáň znovu dorůst přibližně k potřebné velikosti, i když dlouhodobé poškození tuto schopnost omezuje.",
+    answerImageSrc: "/images/questions/wtf/liver.webp",
+    answerImageAlt: "Lidská játra",
+    timeLimit: 20,
+    moderator: {
+      preparation: ["Ověřit, že je připravený reveal obrázek."],
+      links: [
+        {
+          label: "Reveal obrázek — lidská játra",
+          status: "ready",
+          note: "Asset: /images/questions/wtf/liver.webp",
+        },
+      ],
+      evaluation: ["Uznat odpovědi: játra, jatra, liver."],
+    },
   },
   {
     id: "wtf-400",
     categoryId: "wtf",
     points: 400,
     type: "text",
-    prompt:
-      "Na které planetě trvá jedna otočka kolem vlastní osy déle než jeden oběh kolem Slunce?",
-    answer: "Venuše",
-    explanation: "Jedna rotace Venuše trvá déle než její oběh kolem Slunce.",
-    mock: true,
+    prompt: "Kolik vagin má samice klokana?",
+    answer: "3",
+    answerDisplay: "3",
+    explanation:
+      "Samice klokana má dva boční vaginální kanály a prostřední porodní kanál. Zároveň má dvě oddělené dělohy, což je typické pro anatomii mnoha vačnatců.",
+    answerImageSrc: "/images/questions/wtf/kangaroo.webp",
+    answerImageAlt: "Schéma reprodukční anatomie samice klokana",
+    timeLimit: 20,
+    moderator: {
+      preparation: ["Ověřit, že je připravený reveal obrázek."],
+      links: [
+        {
+          label: "Reveal obrázek — anatomie klokana",
+          status: "ready",
+          note: "Asset: /images/questions/wtf/kangaroo.webp",
+        },
+      ],
+      evaluation: ["Uznat odpovědi: 3, tři."],
+    },
   },
 
   // ===================== ZNĚLKY (audio) =====================
+  // Zvuk pouští moderátor externě z host-only YouTube odkazu
+  // (`moderator.links` s `primary: true`) — v aplikaci není žádné audio,
+  // takže se na projektor nedostane přehrávač ani název videa.
   {
     id: "znelky-100",
     categoryId: "znelky",
     points: 100,
     type: "audio",
-    prompt: "Odkud znáte tuto znělku?",
-    audioSrc: "/audio/questions/znelka-100.mp3",
-    answer: "Netflix",
-    hostNotes: ["Vložte soubor public/audio/questions/znelka-100.mp3 (Netflix „ta-dum“)."],
-    mock: true,
+    title: "POZNEJ ZNĚLKU",
+    prompt: "Poznejte, odkud pochází tato znělka.",
+    instructions: ZNELKA_RULES,
+    answer: "Windows XP",
+    answerDisplay: "WINDOWS XP",
+    explanation:
+      "Tento startovací zvuk doprovázel systém Windows XP, který Microsoft uvedl v roce 2001.",
+    timeLimit: ZNELKA_TIME_LIMIT,
+    moderator: {
+      preparation: [
+        "Otevřít video před přehráním.",
+        "Ujistit se, že hráči nevidí název ani thumbnail videa.",
+        "Zkontrolovat hlasitost.",
+        "Povolit maximálně jeden replay.",
+      ],
+      links: [
+        {
+          label: "Otevřít zvuk na YouTube",
+          url: "https://www.youtube.com/watch?v=7nQ2oiVqKHw",
+          status: "ready",
+          primary: true,
+          note: "Pustit pouze zvuk. Hráči nesmí vidět video ani název.",
+        },
+      ],
+      flow: ZNELKA_FLOW,
+      evaluation: [
+        "Uznat Windows XP, Microsoft Windows XP nebo XP.",
+        "Nestačí odpověď pouze „Windows“.",
+      ],
+    },
   },
   {
     id: "znelky-200",
     categoryId: "znelky",
     points: 200,
     type: "audio",
-    prompt: "Odkud znáte tento zvuk?",
-    audioSrc: "/audio/questions/znelka-200.mp3",
-    answer: "Windows XP (startup)",
-    hostNotes: ["Vložte soubor public/audio/questions/znelka-200.mp3 (Windows XP startup)."],
-    mock: true,
+    title: "POZNEJ ZNĚLKU",
+    prompt: "Poznejte, odkud pochází tato znělka.",
+    instructions: ZNELKA_RULES,
+    answer: "PlayStation 2",
+    answerDisplay: "PLAYSTATION 2",
+    explanation:
+      "Startovací zvuk patří konzoli PlayStation 2, která vyšla v roce 2000 a stala se nejprodávanější herní konzolí své generace.",
+    timeLimit: ZNELKA_TIME_LIMIT,
+    moderator: {
+      preparation: [
+        "Otevřít video.",
+        "Skrýt video před hráči.",
+        "Pustit pouze zvuk.",
+        "Povolit maximálně jeden replay.",
+      ],
+      links: [
+        {
+          label: "Otevřít zvuk na YouTube",
+          url: "https://www.youtube.com/watch?v=y9Ln-qyvX_I",
+          status: "ready",
+          primary: true,
+          note: "Pustit pouze zvuk. Hráči nesmí vidět video ani název.",
+        },
+      ],
+      flow: ZNELKA_FLOW,
+      evaluation: [
+        "Uznat PlayStation 2 / PS2 / Sony PlayStation 2.",
+        "Samotné „PlayStation“ nestačí.",
+      ],
+    },
   },
   {
     id: "znelky-300",
     categoryId: "znelky",
     points: 300,
     type: "audio",
-    prompt: "Odkud znáte tento zvuk?",
-    audioSrc: "/audio/questions/znelka-300.mp3",
-    answer: "PlayStation 2 (startup)",
-    hostNotes: ["Vložte soubor public/audio/questions/znelka-300.mp3 (PS2 startup)."],
-    mock: true,
+    title: "POZNEJ ZNĚLKU",
+    prompt: "Poznejte, odkud pochází tento ikonický zvuk.",
+    instructions: ZNELKA_RULES,
+    answer: "MGM",
+    answerDisplay: "MGM",
+    explanation:
+      "Řvoucí lev je součástí identity filmového studia Metro-Goldwyn-Mayer už od 20. let 20. století. Studio během své historie používalo několik různých lvů.",
+    timeLimit: ZNELKA_TIME_LIMIT,
+    moderator: {
+      preparation: [
+        "Otevřít video.",
+        "Hráčům neukazovat obraz ani název videa.",
+        "Pustit pouze zvuk řevu / intra.",
+        "Povolit maximálně jeden replay.",
+      ],
+      links: [
+        {
+          label: "Otevřít zvuk na YouTube",
+          url: "https://www.youtube.com/watch?v=DhNMHcRSNdo",
+          status: "ready",
+          primary: true,
+          note: "Pustit pouze zvuk. Hráči nesmí vidět video ani název.",
+        },
+      ],
+      flow: ZNELKA_FLOW,
+      evaluation: [
+        "Uznat MGM, Metro-Goldwyn-Mayer nebo Metro Goldwyn Mayer.",
+        "Nestačí pouze „filmové studio“ nebo „lev“.",
+      ],
+    },
   },
   {
     id: "znelky-400",
     categoryId: "znelky",
     points: 400,
     type: "audio",
-    prompt: "Odkud znáte tento zvuk?",
-    audioSrc: "/audio/questions/znelka-400.mp3",
-    answer: "THX Deep Note",
-    hostNotes: ["Vložte soubor public/audio/questions/znelka-400.mp3 (THX Deep Note)."],
-    mock: true,
+    title: "POZNEJ ZNĚLKU",
+    prompt: "Poznejte, odkud pochází tento zvuk.",
+    instructions: ZNELKA_RULES,
+    answer: "ICQ",
+    answerDisplay: "ICQ",
+    explanation:
+      "„Uh-oh!“ byl ikonický notification sound komunikátoru ICQ, který patřil mezi nejznámější internetové messengery přelomu 90. let a začátku 21. století.",
+    timeLimit: ZNELKA_TIME_LIMIT,
+    moderator: {
+      preparation: [
+        "Otevřít video.",
+        "Hráčům neukazovat obraz ani název.",
+        "Pustit samotný zvuk „Uh-oh!“.",
+        "Povolit maximálně jeden replay.",
+      ],
+      links: [
+        {
+          label: "Otevřít zvuk na YouTube",
+          url: "https://www.youtube.com/watch?v=6iCPIUGnHQ8",
+          status: "ready",
+          primary: true,
+          note: "Pustit pouze zvuk. Hráči nesmí vidět video ani název.",
+        },
+      ],
+      flow: ZNELKA_FLOW,
+      evaluation: [
+        "Uznat pouze ICQ.",
+        "Odpověď typu Messenger / MSN / Skype je špatně.",
+      ],
+    },
   },
 
   // ===================== TRAPÁRNY (challenge) =====================
@@ -189,68 +372,186 @@ export const QUESTIONS: Question[] = [
     categoryId: "traparny",
     points: 100,
     type: "challenge",
-    title: "MOCK · Trapárna 100",
-    prompt: "Předveďte 30sekundový stand-up na téma „pondělní ranní porada“.",
+    title: "KARAOKE",
+    prompt: "Celý tým musí společně zazpívat celý určený refrén písničky.",
     instructions: [
-      "Tým vybere jednoho řečníka.",
-      "Řečník má 30 sekund na stand-up.",
-      "Zbytek týmu smí napovídat pouze gesty.",
+      "Zapojit se musí celý tým.",
+      "Moderátor pustí karaoke.",
+      "Úkol je splněný, pokud tým společně odzpívá celý určený refrén.",
+      "Kvalita zpěvu se nehodnotí. Důležité je to skutečně odzpívat.",
     ],
-    timeLimit: 45,
-    owner: "IVAN",
-    hostNotes: ["MOCK obsah — finální trapárnu doplní IVAN."],
-    mock: true,
+    // Časomíra je jen orientační — moderátor vyhodnocuje ručně.
+    timeLimit: 120,
+    moderator: {
+      preparation: [
+        "Před akcí ověřit, že funguje internet a zvuk.",
+        "Otevřít karaoke video před začátkem challenge.",
+        "Připravit video přibližně na čas 0:42.",
+        "Zkontrolovat hlasitost reproduktorů.",
+      ],
+      links: [
+        {
+          label: "Karaoke – YouTube",
+          url: "https://youtu.be/GIVRM3R04gY?si=dn3lI9UECoVvAcGR&t=42",
+          status: "ready",
+          note: "Začít přibližně od 0:42.",
+        },
+      ],
+      flow: [
+        "Otevřít video.",
+        "Nastavit přibližně 0:42.",
+        "Až je tým připravený, pustit karaoke.",
+        "Nechat tým odzpívat celý určený refrén.",
+        "Potom kliknout SPLNĚNO nebo NESPLNĚNO.",
+      ],
+      evaluation: [
+        "Musí zpívat celý tým.",
+        "Musí dokončit celý určený refrén.",
+        "Kvalita zpěvu se nehodnotí.",
+      ],
+    },
   },
   {
     id: "traparny-200",
     categoryId: "traparny",
     points: 200,
     type: "challenge",
-    title: "MOCK · Trapárna 200",
-    prompt: "Zazpívejte refrén libovolné písně operním stylem.",
+    title: "HŘÍŠNÝ TANEC",
+    prompt:
+      "Vyberte dvojici. Podívejte se na originální taneční scénu a potom ji co nejvěrněji naparodujte.",
     instructions: [
-      "Zpívají minimálně dva členové týmu.",
-      "Refrén musí být rozpoznatelný.",
-      "Opera znamená OPERA — žádné šeptání.",
+      "Vyberte dva členy týmu.",
+      "Nejprve pozorně sledujte originální ukázku.",
+      "Potom dostanete krátký čas na domluvu.",
+      "Po opětovném spuštění hudby / ukázky scénu co nejvěrněji napodobte.",
+      "Není nutné provádět nebezpečné zvedačky nebo jiné riskantní prvky.",
     ],
-    timeLimit: 45,
-    owner: "LEA",
-    hostNotes: ["MOCK obsah — finální trapárnu doplní LEA."],
-    mock: true,
+    // Časomíra slouží na 30sekundovou přípravu dvojice mezi ukázkou a výkonem.
+    timeLimit: 30,
+    owner: "IVAN",
+    moderator: {
+      preparation: [
+        "Před akcí otevřít referenční video.",
+        "Zvolit konkrétní cca 20–30sekundový úsek.",
+        "Ověřit zvuk.",
+        "Přesný YouTube odkaz zatím ještě není dodán.",
+      ],
+      links: [
+        {
+          label: "Hříšný tanec – referenční YouTube scéna",
+          status: "pending",
+          note: "TODO IVAN – dodat přesný YouTube odkaz a timestamp / začátek a konec úseku.",
+        },
+      ],
+      flow: [
+        "Pustit originální ukázku.",
+        "Po ukázce dát dvojici 30 sekund na přípravu (časomíra je na 30 s).",
+        "Spustit hudbu / ukázku znovu.",
+        "Dvojice napodobuje scénu.",
+        "Po dokončení kliknout SPLNĚNO.",
+      ],
+      evaluation: [
+        "Musí se zapojit dva členové.",
+        "Musí se pokusit napodobit celou určenou pasáž.",
+        "Kvalita se nehodnotí porotou.",
+        "Nebezpečný lift není povinný.",
+      ],
+    },
   },
   {
     id: "traparny-300",
     categoryId: "traparny",
     points: 300,
     type: "challenge",
-    title: "MOCK · Trapárna 300",
-    prompt: "Celý tým vytvoří živou sochu na téma, které zadá moderátor.",
+    title: "VÝMĚNA OUTFITŮ",
+    prompt:
+      "Vyberte dobrovolnou dvojici – holku a kluka. Vyměňte si navzájem co největší část svého outfitu.",
     instructions: [
-      "Zapojí se všichni členové týmu.",
-      "Socha musí vydržet 10 sekund bez pohybu.",
-      "Téma zadává moderátor až po startu časomíry.",
+      "Vyberte dobrovolnou dvojici.",
+      "Spodní prádlo se samozřejmě nevyměňuje.",
+      "Vyměňte všechny běžné svrchní kusy oblečení, které lze rozumně vyměnit.",
+      "Pokud nějaký kus objektivně nejde kvůli velikosti obléct, není to automaticky fail.",
+      "Po převlečení se vraťte a oba předveďte 10sekundovou runway.",
+      "Vyměněný outfit musí zůstat na sobě až do konce následující minihry.",
     ],
-    timeLimit: 60,
-    owner: "IVAN",
-    hostNotes: ["MOCK obsah — finální trapárnu doplní IVAN.", "Připravte si téma sochy."],
-    mock: true,
+    timeLimit: 240,
+    grantsEffect: { type: "outfit-swap" },
+    moderator: {
+      preparation: [
+        "Ověřit, kde se mohou účastníci soukromě převléct.",
+        "Upozornit, že účast dvojice je dobrovolná.",
+      ],
+      flow: [
+        "Tým vybere dobrovolnou dvojici.",
+        "Dvojice se převlékne mimo hlavní prostor.",
+        "Po návratu oba udělají cca 10sekundovou runway.",
+        "Po splnění se automaticky vytvoří Outfit Swap efekt.",
+        "Připomenout, že outfit musí zůstat až do konce následující minihry.",
+      ],
+      evaluation: [
+        "Spodní prádlo se nemění.",
+        "Velikostně nemožný kus není automaticky fail.",
+        "Musí proběhnout skutečná výměna většiny rozumně vyměnitelných svrchních kusů.",
+        "Oba musí udělat runway.",
+      ],
+      reminders: [
+        "Po následující minihře aplikace připomene, že se mohou převléct zpět.",
+      ],
+    },
   },
   {
     id: "traparny-400",
     categoryId: "traparny",
     points: 400,
     type: "challenge",
-    title: "MOCK · Trapárna 400",
-    prompt: "Dva členové týmu sehrají dramatickou scénu z telenovely ve smyšleném jazyce.",
+    title: "RAP BATTLE",
+    prompt:
+      "Vyberte soupeřův tým. Každý tým vyšle jednoho rappera. Jde se do battle.",
     instructions: [
-      "Hrají přesně dva členové týmu.",
-      "Žádná skutečná slova — pouze smyšlený jazyk.",
-      "Scéna musí mít dramatický vrchol.",
+      "Každý tým vybere jednoho rappera.",
+      "Dostanete 30 sekund na přípravu.",
+      "Challenger rapuje 30 sekund.",
+      "Opponent rapuje 30 sekund.",
+      "Zbytek obou týmů tvoří hype crew / publikum.",
+      "Vtipné dissy jsou povolené, ale cílem je zábava, ne skutečné osobní útoky.",
+      "O vítězi rozhodne porota.",
     ],
-    timeLimit: 60,
-    owner: "LEA",
-    hostNotes: ["MOCK obsah — finální trapárnu doplní LEA."],
-    mock: true,
+    // Časomíru řídí jednotlivé fáze duelu (30 s), ne globální timeLimit.
+    specialChallenge: { type: "rap-battle" },
+    moderator: {
+      preparation: [
+        "Otevřít beat před challenge.",
+        "Zkontrolovat zvuk.",
+        "Připravit porotu na jednoduché rozhodnutí A/B.",
+        "Připomenout, že cílem jsou vtipné dissy, ne reálné osobní útoky.",
+      ],
+      links: [
+        {
+          label: 'Rap Battle beat – DEXTAH "BATTLE"',
+          url: "https://www.youtube.com/watch?v=jmvRhcq9vbo",
+          status: "ready",
+          note: "93 BPM. Free for non-commercial use dle popisu autora. Používáme pouze jako background při interním teambuildingu.",
+        },
+      ],
+      flow: [
+        "Challenger vybere soupeřův tým.",
+        "Oba týmy zvolí jednoho rappera.",
+        "Otevřít beat.",
+        "30 sekund příprava.",
+        "Challenger 30 sekund.",
+        "Opponent 30 sekund.",
+        "Porota rozhodne vítěze.",
+        "Moderátor zadá výsledek do aplikace.",
+      ],
+      evaluation: [
+        "O vítězi rozhoduje porota.",
+        "Není potřeba numerické hodnocení jednotlivých kategorií.",
+        "Porota může zohlednit vtipnost, flow, diss, performance a reakci publika.",
+        "BODY — vyhraje challenger (nebo soupeř odmítne): challenger +400, soupeř 0.",
+        "BODY — vyhraje soupeř (nebo challenger odmítne): challenger −200, soupeř +200.",
+        "Ostatní dva týmy nedostávají nic; battle je jeden tah challengera.",
+      ],
+    },
   },
 
   // ===================== HLEDEJ (search) =====================

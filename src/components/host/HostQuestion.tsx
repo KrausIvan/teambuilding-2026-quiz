@@ -2,21 +2,21 @@
 
 import {
   Check,
+  ExternalLink,
   Eye,
   EyeOff,
-  Minus,
-  Pause,
   Play,
-  Plus,
-  RotateCcw,
   Square,
+  Volume2,
   X,
 } from "lucide-react";
 import { useState } from "react";
 import { AudioVisual } from "@/components/common/AudioVisual";
 import { Button } from "@/components/common/Button";
 import { SmartImage } from "@/components/common/SmartImage";
-import { TimerView } from "@/components/common/TimerView";
+import { HostRapBattle } from "@/components/host/HostRapBattle";
+import { ModeratorNotes } from "@/components/host/ModeratorNotes";
+import { TimerControls } from "@/components/host/TimerControls";
 import { CATEGORY_BY_ID } from "@/content/game";
 import { sound } from "@/lib/audio";
 import { useHost } from "@/lib/host-context";
@@ -27,6 +27,7 @@ import { cn } from "@/lib/util";
    Otevřená otázka — ovládací centrum moderátora.
    Odpověď je schovaná za „náhledem“ (aby ji host nepřečetl omylem)
    a na projektor jde až tlačítkem UKÁZAT ODPOVĚĎ.
+   Otázky se `specialChallenge` delegují do vlastního UI.
    ============================================================ */
 
 export function HostQuestion() {
@@ -38,8 +39,11 @@ export function HostQuestion() {
   if (!q) return null;
   const cat = CATEGORY_BY_ID[q.categoryId];
   const isTask = q.type === "challenge" || q.type === "search";
+  const isBattle = q.specialChallenge?.type === "rap-battle";
   const revealed = state.questionPhase === "answer";
   const wrongDelta = Math.round(q.points * state.settings.wrongPenaltyFactor);
+  // Hlavní zdroj otázky (např. znělka na YouTube) — host ho má po ruce v ovládání.
+  const primaryLink = q.moderator?.links?.find((l) => l.primary && l.url);
 
   const maxPlays = 1 + state.settings.audioMaxReplays;
   const audio = state.audio;
@@ -90,7 +94,10 @@ export function HostQuestion() {
           {q.title && <span className="ml-auto text-sm text-ink-dim">{q.title}</span>}
         </div>
 
-        <p className="mt-4 text-2xl font-semibold leading-snug">{q.prompt}</p>
+        <div className="mt-4 text-[10px] font-bold tracking-[0.25em] text-ink-dim">
+          CO ŘÍCT HRÁČŮM — vidí i projektor
+        </div>
+        <p className="mt-1 text-2xl font-semibold leading-snug">{q.prompt}</p>
 
         {q.imageSrc && (
           <SmartImage
@@ -118,18 +125,7 @@ export function HostQuestion() {
           </ol>
         )}
 
-        {q.hostNotes && q.hostNotes.length > 0 && (
-          <div className="mt-5 rounded-xl border border-warning/40 bg-warning/5 p-3">
-            <div className="text-[10px] font-bold tracking-[0.25em] text-warning">
-              POZNÁMKY PRO MODERÁTORA
-            </div>
-            <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-sm text-ink-dim">
-              {q.hostNotes.map((n, i) => (
-                <li key={i}>{n}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <ModeratorNotes meta={q.moderator} legacyNotes={q.hostNotes} />
 
         {(q.answer || q.explanation) && (
           <div className="mt-6 rounded-xl border border-line bg-elevated p-4">
@@ -148,8 +144,21 @@ export function HostQuestion() {
               aria-hidden={!(peek || revealed)}
             >
               <div className="text-xl font-bold text-accent">{q.answer ?? "—"}</div>
+              {q.answerDisplay && q.answerDisplay !== q.answer && (
+                <div className="mt-0.5 text-xs text-ink-dim">
+                  na projektoru: {q.answerDisplay}
+                </div>
+              )}
               {q.explanation && (
-                <div className="mt-1 text-sm text-ink-dim">{q.explanation}</div>
+                <div className="mt-1.5 text-sm text-ink-dim">{q.explanation}</div>
+              )}
+              {q.answerImageSrc && (
+                <SmartImage
+                  src={q.answerImageSrc}
+                  alt={q.answerImageAlt ?? "Ilustrace k odpovědi"}
+                  hostHint
+                  className="mt-3 max-h-40 rounded-lg border border-line object-contain"
+                />
               )}
             </div>
           </div>
@@ -165,160 +174,137 @@ export function HostQuestion() {
           >
             <span aria-hidden>{team.icon}</span>
             <span className="truncate font-bold">{team.name}</span>
-            <span className="ml-auto text-xs text-ink-dim">odpovídá</span>
+            <span className="ml-auto text-xs text-ink-dim">
+              {isBattle ? "challenger" : "odpovídá"}
+            </span>
           </div>
         )}
 
-        <div className="rounded-2xl border border-line bg-surface p-4">
-          <div className="flex justify-center">
-            <TimerView timer={state.timer} size="lg" />
-          </div>
-          <div className="mt-3 grid grid-cols-4 gap-1.5">
-            <Button
-              variant={state.timer?.running ? "warning" : "primary"}
-              size="sm"
-              className="col-span-2"
-              onClick={() => {
-                sound.unlock();
-                dispatch({
-                  type: state.timer?.running ? "TIMER_PAUSE" : "TIMER_START",
-                });
-              }}
-              title="Mezerník"
-            >
-              {state.timer?.running ? <Pause size={14} /> : <Play size={14} />}
-              {state.timer?.running ? "PAUZA" : "START"}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => dispatch({ type: "TIMER_RESET" })}
-              title="Reset časomíry"
-            >
-              <RotateCcw size={14} />
-            </Button>
-            <div className="flex gap-1.5">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="flex-1 px-1"
-                onClick={() => dispatch({ type: "TIMER_ADJUST", deltaSeconds: -10 })}
-                title="−10 s"
+        {isBattle && state.rapBattle ? (
+          <HostRapBattle question={q} battle={state.rapBattle} />
+        ) : (
+          <>
+            {/* Externí zdroj zvuku/videa — moderátor ho pouští mimo projekci. */}
+            {primaryLink?.url && (
+              <a
+                href={primaryLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-semibold text-black transition hover:bg-accent-strong"
+                title={primaryLink.note ?? primaryLink.label}
               >
-                <Minus size={12} />
-                10
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="flex-1 px-1"
-                onClick={() => dispatch({ type: "TIMER_ADJUST", deltaSeconds: 10 })}
-                title="+10 s"
-              >
-                <Plus size={12} />
-                10
-              </Button>
-            </div>
-          </div>
-        </div>
+                <Volume2 size={18} />
+                OTEVŘÍT ZVUK
+                <ExternalLink size={15} />
+              </a>
+            )}
 
-        {q.type === "audio" && audio && (
-          <div className="rounded-2xl border border-line bg-surface p-4">
-            <div className="flex items-center justify-between text-xs text-ink-dim">
-              <span className="font-bold tracking-widest">ZNĚLKA</span>
-              <span>
-                přehrání {audio.playsUsed} / {maxPlays}
-              </span>
-            </div>
-            {audio.missing && (
-              <div className="mt-2 rounded-lg border border-warning/50 bg-warning/10 px-2 py-1.5 text-xs text-warning">
-                Audio asset pending — hraje se náhradní tón.
+            <TimerControls />
+
+            {q.type === "audio" && audio && (
+              <div className="rounded-2xl border border-line bg-surface p-4">
+                <div className="flex items-center justify-between text-xs text-ink-dim">
+                  <span className="font-bold tracking-widest">ZNĚLKA</span>
+                  <span>
+                    přehrání {audio.playsUsed} / {maxPlays}
+                  </span>
+                </div>
+                {audio.missing && (
+                  <div className="mt-2 rounded-lg border border-warning/50 bg-warning/10 px-2 py-1.5 text-xs text-warning">
+                    Audio asset pending — hraje se náhradní tón.
+                  </div>
+                )}
+                <div className="mt-3 flex gap-2">
+                  {audio.status === "playing" ? (
+                    <Button
+                      variant="danger"
+                      size="md"
+                      className="flex-1"
+                      onClick={stopAudio}
+                    >
+                      <Square size={14} />
+                      STOP
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      size="md"
+                      className="flex-1"
+                      disabled={audio.playsUsed >= maxPlays}
+                      onClick={playAudio}
+                    >
+                      <Play size={14} />
+                      {audio.playsUsed === 0 ? "PŘEHRÁT" : "PŘEHRÁT ZNOVU"}
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
-            <div className="mt-3 flex gap-2">
-              {audio.status === "playing" ? (
-                <Button variant="danger" size="md" className="flex-1" onClick={stopAudio}>
-                  <Square size={14} />
-                  STOP
-                </Button>
-              ) : (
-                <Button
-                  variant="primary"
-                  size="md"
-                  className="flex-1"
-                  disabled={audio.playsUsed >= maxPlays}
-                  onClick={playAudio}
-                >
-                  <Play size={14} />
-                  {audio.playsUsed === 0 ? "PŘEHRÁT" : "PŘEHRÁT ZNOVU"}
-                </Button>
-              )}
+
+            {!isTask && (
+              <Button
+                variant={revealed ? "secondary" : "warning"}
+                size="lg"
+                disabled={revealed}
+                onClick={() => {
+                  sound.reveal();
+                  dispatch({ type: "REVEAL_ANSWER" });
+                }}
+                title="Klávesa R"
+              >
+                <Eye size={18} />
+                {revealed ? "ODPOVĚĎ JE NA PROJEKTORU" : "UKÁZAT ODPOVĚĎ"}
+              </Button>
+            )}
+
+            <div className="mt-1 flex flex-col gap-4">
+              <Button
+                variant="success"
+                size="xl"
+                className="font-display tracking-wide"
+                onClick={() => resolve("correct")}
+                title="Klávesa C"
+              >
+                <Check size={22} />
+                {isTask ? "SPLNĚNO" : "SPRÁVNĚ"} +{q.points}
+              </Button>
+              <Button
+                variant="danger"
+                size="xl"
+                className="font-display tracking-wide"
+                onClick={() => resolve("wrong")}
+                title="Klávesa X"
+              >
+                <X size={22} />
+                {isTask ? "NESPLNĚNO" : "ŠPATNĚ"} −{wrongDelta}
+              </Button>
             </div>
-          </div>
+
+            <div className="mt-auto flex gap-2 pt-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="flex-1"
+                onClick={() => resolve("skip")}
+                title="Otázka propadne bez bodů a hraje další tým"
+              >
+                Přeskočit (bez bodů)
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="flex-1"
+                onClick={() => {
+                  sound.stopQuestionAudio();
+                  dispatch({ type: "CANCEL_QUESTION" });
+                }}
+                title="Vrátí otázku na board, tým vybírá znovu"
+              >
+                Zrušit (vrátit)
+              </Button>
+            </div>
+          </>
         )}
-
-        {!isTask && (
-          <Button
-            variant={revealed ? "secondary" : "warning"}
-            size="lg"
-            disabled={revealed}
-            onClick={() => {
-              sound.reveal();
-              dispatch({ type: "REVEAL_ANSWER" });
-            }}
-            title="Klávesa R"
-          >
-            <Eye size={18} />
-            {revealed ? "ODPOVĚĎ JE NA PROJEKTORU" : "UKÁZAT ODPOVĚĎ"}
-          </Button>
-        )}
-
-        <div className="mt-1 flex flex-col gap-4">
-          <Button
-            variant="success"
-            size="xl"
-            className="font-display tracking-wide"
-            onClick={() => resolve("correct")}
-            title="Klávesa C"
-          >
-            <Check size={22} />
-            {isTask ? "SPLNĚNO" : "SPRÁVNĚ"} +{q.points}
-          </Button>
-          <Button
-            variant="danger"
-            size="xl"
-            className="font-display tracking-wide"
-            onClick={() => resolve("wrong")}
-            title="Klávesa X"
-          >
-            <X size={22} />
-            {isTask ? "NESPLNĚNO" : "ŠPATNĚ"} −{wrongDelta}
-          </Button>
-        </div>
-
-        <div className="mt-auto flex gap-2 pt-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="flex-1"
-            onClick={() => resolve("skip")}
-            title="Otázka propadne bez bodů a hraje další tým"
-          >
-            Přeskočit (bez bodů)
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="flex-1"
-            onClick={() => {
-              sound.stopQuestionAudio();
-              dispatch({ type: "CANCEL_QUESTION" });
-            }}
-            title="Vrátí otázku na board, tým vybírá znovu"
-          >
-            Zrušit (vrátit)
-          </Button>
-        </div>
       </aside>
     </div>
   );

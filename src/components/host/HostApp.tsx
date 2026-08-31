@@ -14,6 +14,9 @@ import { Button } from "@/components/common/Button";
 import { DebugPanel } from "@/components/host/DebugPanel";
 import { HistoryPanel } from "@/components/host/HistoryPanel";
 import { HostBoard } from "@/components/host/HostBoard";
+import { HostEffectsBar } from "@/components/host/HostEffectsBar";
+import { HostNowHint } from "@/components/host/HostNowHint";
+import { RulesGuide } from "@/components/host/RulesGuide";
 import { HostFinished } from "@/components/host/HostFinished";
 import { LavaResolvePanel } from "@/components/host/HostLava";
 import {
@@ -30,6 +33,7 @@ import { SettingsDialog } from "@/components/host/SettingsDialog";
 import { ShortcutHelp } from "@/components/host/ShortcutHelp";
 import { sound } from "@/lib/audio";
 import { HostGameProvider, useHost } from "@/lib/host-context";
+import { getActiveQuestion } from "@/lib/selectors";
 import { toggleFullscreen } from "@/lib/util";
 
 /* ============================================================
@@ -40,6 +44,7 @@ export interface HostUiState {
   settings: boolean;
   history: boolean;
   help: boolean;
+  guide: boolean;
   scoreEditorTeamId: string | null;
 }
 
@@ -62,6 +67,7 @@ function HostInner() {
     settings: false,
     history: false,
     help: false,
+    guide: false,
     scoreEditorTeamId: null,
   });
   const debugAllowed = useSyncExternalStore(
@@ -83,6 +89,8 @@ function HostInner() {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <HostTopBar setUi={setUi} />
+      <HostNowHint />
+      <HostEffectsBar />
 
       <main className="min-h-0 flex-1 overflow-y-auto thin-scroll">
         <PhaseView setUi={setUi} />
@@ -100,6 +108,7 @@ function HostInner() {
         onClose={() => setUi((u) => ({ ...u, settings: false }))}
       />
       <ShortcutHelp open={ui.help} onClose={() => setUi((u) => ({ ...u, help: false }))} />
+      <RulesGuide open={ui.guide} onClose={() => setUi((u) => ({ ...u, guide: false }))} />
       {debugAllowed && <DebugPanel />}
 
       {state.lava && (
@@ -211,7 +220,7 @@ function useHostShortcuts(ui: HostUiState, setUi: SetHostUi) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const anyModal =
-        ui.settings || ui.history || ui.help || ui.scoreEditorTeamId !== null;
+        ui.settings || ui.history || ui.help || ui.guide || ui.scoreEditorTeamId !== null;
 
       switch (e.key) {
         case " ":
@@ -223,14 +232,21 @@ function useHostShortcuts(ui: HostUiState, setUi: SetHostUi) {
           break;
         case "r":
         case "R":
-          if (!anyModal && state.phase === "question" && state.questionPhase === "prompt") {
+          // Challenge nemá co odhalovat — reveal jen u otázek s odpovědí.
+          if (
+            !anyModal &&
+            state.phase === "question" &&
+            state.questionPhase === "prompt" &&
+            getActiveQuestion(state)?.answer
+          ) {
             sound.reveal();
             dispatch({ type: "REVEAL_ANSWER" });
           }
           break;
         case "c":
         case "C":
-          if (!anyModal && state.phase === "question" && !state.lava) {
+          // Rap Battle má vlastní vyhodnocení, obecné zkratky jsou vypnuté.
+          if (!anyModal && state.phase === "question" && !state.lava && !state.rapBattle) {
             sound.stopQuestionAudio();
             sound.correct();
             dispatch({ type: "RESOLVE_QUESTION", outcome: "correct" });
@@ -238,7 +254,7 @@ function useHostShortcuts(ui: HostUiState, setUi: SetHostUi) {
           break;
         case "x":
         case "X":
-          if (!anyModal && state.phase === "question" && !state.lava) {
+          if (!anyModal && state.phase === "question" && !state.lava && !state.rapBattle) {
             sound.stopQuestionAudio();
             sound.wrong();
             dispatch({ type: "RESOLVE_QUESTION", outcome: "wrong" });
@@ -261,6 +277,7 @@ function useHostShortcuts(ui: HostUiState, setUi: SetHostUi) {
         case "Escape":
           if (ui.scoreEditorTeamId) setUi((u) => ({ ...u, scoreEditorTeamId: null }));
           else if (ui.help) setUi((u) => ({ ...u, help: false }));
+          else if (ui.guide) setUi((u) => ({ ...u, guide: false }));
           else if (ui.history) setUi((u) => ({ ...u, history: false }));
           else if (ui.settings) setUi((u) => ({ ...u, settings: false }));
           break;

@@ -2,7 +2,7 @@
 
 import { Confetti } from "@/components/common/Confetti";
 import { Scoreboard } from "@/components/common/Scoreboard";
-import { PREGAME_CONTENT, ROUNDS_TOTAL } from "@/content/config";
+import { PREGAME_CONTENT, PUBLIC_RULES, ROUNDS_TOTAL } from "@/content/config";
 import { MINIGAME_BY_ID } from "@/content/minigames";
 import {
   activeBenches,
@@ -95,6 +95,32 @@ export function DisplayPregame() {
   );
 }
 
+export function DisplayRules() {
+  const rules = PUBLIC_RULES;
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-8 p-10 text-center">
+      <h1
+        className="font-display text-[clamp(2.6rem,9vh,6.5rem)] leading-none text-accent animate-zoom-big"
+        style={{ textShadow: "0 0 50px rgba(245,181,63,0.4)" }}
+      >
+        {rules.title}
+      </h1>
+      <ol className="max-w-4xl space-y-3 text-left">
+        {rules.lines.map((line, i) => (
+          <li
+            key={line}
+            className="flex gap-4 text-[clamp(1.2rem,3.2vh,2.2rem)] font-semibold animate-slide-up"
+            style={{ animationDelay: `${i * 110}ms` }}
+          >
+            <span className="font-display text-accent">{i + 1}.</span>
+            {line}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function DisplayTeams({ state }: { state: GameState }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-8 p-10">
@@ -166,15 +192,31 @@ export function DisplayMinigameResults({ state }: { state: GameState }) {
   const result = getLastMinigameResult(state);
   const mg = result ? MINIGAME_BY_ID[result.minigameId] : null;
   const next = state.currentRound < ROUNDS_TOTAL;
+  const isFinal = mg?.isFinal === true;
 
   return (
     <div className="flex h-full flex-col p-8">
       <div className="flex flex-1 flex-col items-center justify-center gap-7">
         <div className="text-center">
-          <div className="text-[clamp(0.9rem,2.2vh,1.4rem)] font-bold tracking-[0.4em] text-ink-dim">
-            VÝSLEDKY MINIHRY {result?.round}
+          <div
+            className={cn(
+              "font-bold tracking-[0.4em]",
+              isFinal
+                ? "text-[clamp(1.1rem,3vh,2rem)] text-accent animate-marquee-glow"
+                : "text-[clamp(0.9rem,2.2vh,1.4rem)] text-ink-dim",
+            )}
+          >
+            {isFinal ? "FINAL CHALLENGE" : `VÝSLEDKY MINIHRY ${result?.round}`}
           </div>
-          <div className="mt-1 font-display text-[clamp(2rem,6vh,4rem)] text-accent">
+          <div
+            className={cn(
+              "mt-1 font-display text-accent",
+              isFinal
+                ? "text-[clamp(2.6rem,8vh,5.5rem)]"
+                : "text-[clamp(2rem,6vh,4rem)]",
+            )}
+            style={isFinal ? { textShadow: "0 0 50px rgba(245,181,63,0.5)" } : undefined}
+          >
             {mg?.title}
           </div>
         </div>
@@ -182,7 +224,8 @@ export function DisplayMinigameResults({ state }: { state: GameState }) {
         {result && (
           <ul className="w-full max-w-3xl space-y-3">
             {[...result.placements]
-              .sort((a, b) => a.place - b.place)
+              // Finále odhalujeme dramaticky od posledního místa k vítězi.
+              .sort((a, b) => (isFinal ? b.place - a.place : a.place - b.place))
               .map((p, i) => {
                 const team = state.teams.find((t) => t.id === p.teamId);
                 return (
@@ -214,7 +257,9 @@ export function DisplayMinigameResults({ state }: { state: GameState }) {
         )}
 
         <div className="text-[clamp(1rem,2.6vh,1.6rem)] tracking-[0.3em] text-ink-dim">
-          {next ? `PŘIPRAVTE SE NA KOLO ${state.currentRound + 1}` : "BLÍŽÍ SE FINÁLE…"}
+          {next
+            ? `PŘIPRAVTE SE NA KOLO ${state.currentRound + 1}`
+            : "A TEĎ CELKOVÉ VÝSLEDKY…"}
         </div>
       </div>
       <Scoreboard

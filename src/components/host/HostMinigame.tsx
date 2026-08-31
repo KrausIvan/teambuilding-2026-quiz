@@ -7,11 +7,7 @@ import {
   ChevronUp,
   Eye,
   EyeOff,
-  Minus,
-  Pause,
   Play,
-  Plus,
-  RotateCcw,
   Trophy,
 } from "lucide-react";
 import { useState } from "react";
@@ -19,7 +15,9 @@ import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { Scoreboard } from "@/components/common/Scoreboard";
 import { SmartImage } from "@/components/common/SmartImage";
-import { TimerView } from "@/components/common/TimerView";
+import { HostGoogleMaps } from "@/components/host/HostGoogleMaps";
+import { ModeratorNotes } from "@/components/host/ModeratorNotes";
+import { TimerControls } from "@/components/host/TimerControls";
 import { MINIGAME_BY_ID } from "@/content/minigames";
 import { ROUNDS_TOTAL } from "@/content/config";
 import { sound } from "@/lib/audio";
@@ -29,6 +27,7 @@ import {
   getActiveMinigame,
   getLastMinigameResult,
   getUpcomingMinigame,
+  placementPointsFor,
 } from "@/lib/selectors";
 import { cn } from "@/lib/util";
 
@@ -101,6 +100,8 @@ export function HostMinigame() {
   const [rankingOpen, setRankingOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
+  // Speciální varianta minihry má vlastní ovládání i scoring.
+  if (state.googleMaps) return <HostGoogleMaps />;
   if (!mg) return null;
   const publicImages = (mg.images ?? []).filter((i) => !i.hostOnly);
   const hostImages = (mg.images ?? []).filter((i) => i.hostOnly);
@@ -114,6 +115,11 @@ export function HostMinigame() {
             MINIHRA {state.currentRound}
           </span>
           <span className="font-display text-2xl">{mg.title}</span>
+          {mg.subtitle && (
+            <span className="font-display text-sm tracking-widest text-ink-dim">
+              {mg.subtitle}
+            </span>
+          )}
           {mg.owner && (
             <span className="rounded-lg border border-line px-2 py-0.5 text-xs font-bold text-ink-dim">
               vede: {mg.owner}
@@ -126,7 +132,10 @@ export function HostMinigame() {
           )}
         </div>
 
-        <p className="mt-3 text-lg">{mg.description}</p>
+        <div className="mt-3 text-[10px] font-bold tracking-[0.25em] text-ink-dim">
+          CO ŘÍCT HRÁČŮM — vidí i projektor
+        </div>
+        <p className="mt-1 text-lg">{mg.description}</p>
 
         <ol className="mt-4 space-y-1.5">
           {mg.instructions.map((line, i) => (
@@ -137,18 +146,7 @@ export function HostMinigame() {
           ))}
         </ol>
 
-        {mg.hostNotes && mg.hostNotes.length > 0 && (
-          <div className="mt-4 rounded-xl border border-warning/40 bg-warning/5 p-3">
-            <div className="text-[10px] font-bold tracking-[0.25em] text-warning">
-              POZNÁMKY PRO MODERÁTORA
-            </div>
-            <ul className="mt-1.5 list-inside list-disc space-y-0.5 text-sm text-ink-dim">
-              {mg.hostNotes.map((n, i) => (
-                <li key={i}>{n}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <ModeratorNotes meta={mg.moderator} legacyNotes={mg.hostNotes} />
 
         {img && (
           <div className="mt-5">
@@ -215,58 +213,7 @@ export function HostMinigame() {
       </section>
 
       <aside className="flex w-80 shrink-0 flex-col gap-3">
-        {state.timer && (
-          <div className="rounded-2xl border border-line bg-surface p-4">
-            <div className="flex justify-center">
-              <TimerView timer={state.timer} size="lg" />
-            </div>
-            <div className="mt-3 grid grid-cols-4 gap-1.5">
-              <Button
-                variant={state.timer.running ? "warning" : "primary"}
-                size="sm"
-                className="col-span-2"
-                onClick={() => {
-                  sound.unlock();
-                  dispatch({
-                    type: state.timer?.running ? "TIMER_PAUSE" : "TIMER_START",
-                  });
-                }}
-                title="Mezerník"
-              >
-                {state.timer.running ? <Pause size={14} /> : <Play size={14} />}
-                {state.timer.running ? "PAUZA" : "START"}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => dispatch({ type: "TIMER_RESET" })}
-                title="Reset časomíry"
-              >
-                <RotateCcw size={14} />
-              </Button>
-              <div className="flex gap-1.5">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1 px-1"
-                  onClick={() => dispatch({ type: "TIMER_ADJUST", deltaSeconds: -10 })}
-                  title="−10 s"
-                >
-                  <Minus size={12} />
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="flex-1 px-1"
-                  onClick={() => dispatch({ type: "TIMER_ADJUST", deltaSeconds: 10 })}
-                  title="+10 s"
-                >
-                  <Plus size={12} />
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+        <TimerControls />
 
         <Button
           variant="primary"
@@ -297,6 +244,7 @@ export function HostMinigame() {
 
 function RankingModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, dispatch } = useHost();
+  const activeMinigame = getActiveMinigame(state);
   const [mode, setMode] = useState<"ranking" | "manual">("ranking");
   const [order, setOrder] = useState<string[]>(() => state.teams.map((t) => t.id));
   const [points, setPoints] = useState<Record<string, string>>({});
@@ -350,7 +298,7 @@ function RankingModal({ open, onClose }: { open: boolean; onClose: () => void })
           {order.map((teamId, i) => {
             const team = state.teams.find((t) => t.id === teamId);
             if (!team) return null;
-            const pts = state.settings.minigamePlacementPoints[i + 1] ?? 0;
+            const pts = placementPointsFor(activeMinigame, state.settings)[i + 1] ?? 0;
             return (
               <li
                 key={teamId}

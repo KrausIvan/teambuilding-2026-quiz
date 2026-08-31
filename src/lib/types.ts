@@ -9,6 +9,46 @@ export type QuestionType = "text" | "image" | "audio" | "challenge" | "search";
 export type QuestionPoints = 100 | 200 | 300 | 400;
 export type Owner = "IVAN" | "LEA";
 
+// ===== Poznámky pro moderátora =====
+
+export interface ModeratorLink {
+  label: string;
+  url?: string;
+  note?: string;
+  /** `pending` = asset ještě není dodaný (host uvidí štítek CHYBÍ DODAT). */
+  status?: "ready" | "pending";
+  /**
+   * Hlavní zdroj otázky (např. zvuk znělky). Host ho dostane i jako
+   * výrazné tlačítko v ovládacím panelu, ne jen v poznámkách.
+   */
+  primary?: boolean;
+}
+
+/**
+ * Strukturované poznámky pro člověka, který akci moderuje.
+ * Použitelné u otázek i miniher. NIKDY se nedostanou na projektor —
+ * veřejné view modely v selectors.ts je nepřenášejí.
+ */
+export interface ModeratorMeta {
+  preparation?: string[];
+  links?: ModeratorLink[];
+  flow?: string[];
+  evaluation?: string[];
+  reminders?: string[];
+}
+
+/**
+ * Deklarace speciálního challenge flow. Komponenty podle ní delegují
+ * do specializovaného UI místo obecných tlačítek SPLNĚNO/NESPLNĚNO.
+ */
+export type SpecialChallenge = { type: "rap-battle" };
+
+/** Efekt, který otázka po splnění zapne (viz ActiveGameEffect). */
+export type GameEffectType = "outfit-swap";
+export interface EffectGrant {
+  type: GameEffectType;
+}
+
 export interface Category {
   id: string;
   label: string;
@@ -29,12 +69,17 @@ export interface Question {
   /** Zadání — zobrazuje se na projektoru. */
   prompt: string;
 
+  /** Správná odpověď (kanonická podoba — vidí ji moderátor). */
   answer?: string;
+  /** Velký titulek odpovědi na projektoru; jinak se použije `answer`. */
+  answerDisplay?: string;
+  /** Krátká zajímavost k odpovědi („Věděli jste?“) — až po revealu. */
   explanation?: string;
 
   imageSrc?: string;
   /** Volitelný obrázek zobrazený až s odpovědí (např. celé logo). */
   answerImageSrc?: string;
+  answerImageAlt?: string;
   audioSrc?: string;
 
   /** Limit v sekundách; jinak platí default z nastavení. */
@@ -42,8 +87,15 @@ export interface Question {
 
   /** Kroky/pravidla pro challenge a search — zobrazují se i na projektoru. */
   instructions?: string[];
-  /** Poznámky jen pro moderátora (nikdy se nezobrazí na projektoru). */
+  /** Jednoduché poznámky jen pro moderátora (starší formát, stále podporovaný). */
   hostNotes?: string[];
+  /** Strukturované poznámky pro moderátora — nikdy se nezobrazí na projektoru. */
+  moderator?: ModeratorMeta;
+
+  /** Nestandardní průběh challenge (např. duel Rap Battle). */
+  specialChallenge?: SpecialChallenge;
+  /** Efekt, který se zapne po vyhodnocení SPLNĚNO. */
+  grantsEffect?: EffectGrant;
 
   owner?: Owner;
   /** Placeholder obsah, který se bude nahrazovat. */
@@ -59,15 +111,53 @@ export interface MinigameImage {
   hostOnly?: boolean;
 }
 
+/**
+ * Deklarace speciální minihry. Komponenty podle ní delegují do
+ * specializovaného UI místo obecného průběhu.
+ */
+export type MinigameVariant = "google-maps";
+
+/** Jedna lokace v minihře „Tipni si — Google Mapy“. */
+export interface GuessLocation {
+  imageSrc: string;
+  /** Kanonický název — vidí ho jen moderátor. */
+  city: string;
+  country: string;
+  /** Titulky pro projektor (česky, verzálky); jinak se použijí city/country. */
+  cityDisplay?: string;
+  countryDisplay?: string;
+  /** Jedna krátká věta zobrazená při revealu. */
+  fact?: string;
+  /** Co moderátor uznává — host-only. */
+  acceptedCity: string[];
+  acceptedCountry: string[];
+}
+
 export interface Minigame {
   id: string;
   /** Po kterém hlavním kole se hraje (1–5). */
   round: number;
   title: string;
+  /** Volitelný podtitulek pod názvem (např. „KDO DOLETÍ NEJDÁL?“). */
+  subtitle?: string;
   type: MinigameType;
+  /** Nestandardní průběh minihry (např. Google Mapy). */
+  variant?: MinigameVariant;
+  /** Finální disciplína celé hry — vyšší sázky a výraznější reveal. */
+  isFinal?: boolean;
+  /**
+   * Vlastní body za umístění POUZE pro tuto minihru.
+   * Když chybí, platí globální `settings.minigamePlacementPoints`.
+   */
+  placementPointsOverride?: Record<number, number>;
+  /** Lokace pro variantu `google-maps`. */
+  locations?: GuessLocation[];
   description: string;
   instructions: string[];
+  /** Jednoduché poznámky jen pro moderátora (starší formát, stále podporovaný). */
   hostNotes?: string[];
+  /** Strukturované poznámky pro moderátora — nikdy se nezobrazí na projektoru. */
+  moderator?: ModeratorMeta;
   timeLimit?: number;
   images?: MinigameImage[];
   owner?: Owner;
@@ -124,7 +214,7 @@ export type GamePhase =
   | "minigame-results"
   | "finished";
 
-export type PregameStep = "instructions" | "teams";
+export type PregameStep = "instructions" | "teams" | "rules";
 export type QuestionPhase = "prompt" | "answer";
 
 export interface TimerState {
@@ -175,6 +265,45 @@ export interface BenchPenalty {
   untilRound: number;
 }
 
+// ===== Rap Battle (speciální challenge) =====
+
+export type RapBattlePhase =
+  | "select-opponent"
+  | "prep"
+  | "challenger-turn"
+  | "opponent-turn"
+  | "judge";
+
+export type RapBattleOutcome =
+  | "challenger-win"
+  | "opponent-win"
+  | "challenger-forfeit"
+  | "opponent-forfeit";
+
+export interface RapBattleState {
+  questionId: string;
+  /** Tým, který vybral pole — je stále na tahu. */
+  challengerTeamId: string;
+  opponentTeamId: string | null;
+  phase: RapBattlePhase;
+}
+
+// ===== Přetrvávající efekty (host-only) =====
+
+/**
+ * Efekt, který přetrvává napříč fázemi hry (např. vyměněné outfity).
+ * Je čistě organizační pomůckou pro moderátora — nemění herní pravidla.
+ */
+export interface ActiveGameEffect {
+  id: string;
+  type: GameEffectType;
+  teamId: string;
+  activatedRound: number;
+  /** Efekt končí po dokončení minihry tohoto kola. */
+  expiresAfterMinigameRound: number;
+  active: boolean;
+}
+
 export interface MinigamePlacement {
   teamId: string;
   place: number;
@@ -186,7 +315,26 @@ export interface MinigameResult {
   round: number;
   mode: "ranking" | "manual";
   placements: MinigamePlacement[];
+  /** Interní skóre speciální minihry (např. 0–12 bodů z Google Map) — pro kontrolu. */
+  internalScores?: Record<string, number>;
   at: number;
+}
+
+// ===== Tipni si — Google Mapy (speciální minihra) =====
+
+export type GoogleMapsPhase = "intro" | "guessing" | "scoring" | "reveal" | "results";
+
+/** 0 = špatně, 1 = správná země, 3 = země i město. Hodnota 2 neexistuje. */
+export type LocationScore = 0 | 1 | 3;
+
+export interface GoogleMapsState {
+  minigameId: string;
+  locationIndex: number;
+  phase: GoogleMapsPhase;
+  /** scores[locationIndex][teamId] = 0 | 1 | 3 */
+  scores: Record<string, LocationScore>[];
+  /** Pořadí týmů potvrzené moderátorem (řeší i remízu). null = zatím nepotvrzeno. */
+  finalOrder: string[] | null;
 }
 
 /** Krátký vizuální feedback (SPRÁVNĚ +300 apod.) — řízený časem `at`. */
@@ -197,6 +345,8 @@ export interface ResolutionFlash {
   outcome: "correct" | "wrong" | "skip" | "bench";
   label: string;
   questionType?: QuestionType;
+  /** Vlastní hlavní slovo místo SPRÁVNĚ/ŠPATNĚ (např. vítěz Rap Battle). */
+  word?: string;
   at: number;
 }
 
@@ -239,13 +389,19 @@ export interface GameState {
   questionPhase: QuestionPhase | null;
   timer: TimerState | null;
   audio: AudioPlaybackState | null;
+  /** Běžící duel u otázky se `specialChallenge: rap-battle`. */
+  rapBattle: RapBattleState | null;
 
   activeMinigameId: string | null;
   minigameImageIndex: number;
   minigameResults: MinigameResult[];
+  /** Běžící minihra s variantou `google-maps`. */
+  googleMaps: GoogleMapsState | null;
 
   lava: LavaState | null;
   benches: BenchPenalty[];
+  /** Přetrvávající host-only efekty (Outfit Swap). */
+  effects: ActiveGameEffect[];
 
   flash: ResolutionFlash | null;
   finishedRevealStep: number;

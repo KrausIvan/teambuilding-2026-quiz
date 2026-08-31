@@ -1,6 +1,13 @@
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, STORAGE_KEY } from "@/content/config";
 import { createInitialState, normalizeLoadedState } from "@/lib/reducer";
-import type { GamePhase, GameState } from "@/lib/types";
+import type {
+  GamePhase,
+  GameState,
+  GoogleMapsPhase,
+  GoogleMapsState,
+  RapBattlePhase,
+  RapBattleState,
+} from "@/lib/types";
 
 /* ============================================================
    Persistence — localStorage + export/import do JSON.
@@ -26,6 +33,42 @@ const PHASES: GamePhase[] = [
 
 function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null;
+}
+
+const RAP_BATTLE_PHASES: RapBattlePhase[] = [
+  "select-opponent",
+  "prep",
+  "challenger-turn",
+  "opponent-turn",
+  "judge",
+];
+
+const GMAPS_PHASES: GoogleMapsPhase[] = [
+  "intro",
+  "guessing",
+  "scoring",
+  "reveal",
+  "results",
+];
+
+/** Rozehraná minihra Tipni si musí přežít refresh — ověříme její tvar. */
+function isGoogleMaps(x: unknown): x is GoogleMapsState {
+  if (!isRecord(x)) return false;
+  if (typeof x.minigameId !== "string") return false;
+  if (typeof x.locationIndex !== "number" || x.locationIndex < 0) return false;
+  if (!GMAPS_PHASES.includes(x.phase as GoogleMapsPhase)) return false;
+  if (!Array.isArray(x.scores) || !x.scores.every(isRecord)) return false;
+  if (x.finalOrder !== null && !Array.isArray(x.finalOrder)) return false;
+  return true;
+}
+
+/** Rozehraný Rap Battle musí přežít refresh — ověříme jeho tvar. */
+function isRapBattle(x: unknown): x is RapBattleState {
+  if (!isRecord(x)) return false;
+  if (typeof x.questionId !== "string") return false;
+  if (typeof x.challengerTeamId !== "string") return false;
+  if (x.opponentTeamId !== null && typeof x.opponentTeamId !== "string") return false;
+  return RAP_BATTLE_PHASES.includes(x.phase as RapBattlePhase);
 }
 
 /**
@@ -75,6 +118,10 @@ export function validateState(raw: unknown): GameState | null {
     minigameResults: Array.isArray(raw.minigameResults)
       ? (raw.minigameResults as GameState["minigameResults"])
       : [],
+    // Novější pole — starší uložené hry je nemají, doplníme bezpečné defaulty.
+    effects: Array.isArray(raw.effects) ? (raw.effects as GameState["effects"]) : [],
+    rapBattle: isRapBattle(raw.rapBattle) ? raw.rapBattle : null,
+    googleMaps: isGoogleMaps(raw.googleMaps) ? raw.googleMaps : null,
   };
 
   // turnOrder musí odpovídat týmům; jinak ho obnovíme.

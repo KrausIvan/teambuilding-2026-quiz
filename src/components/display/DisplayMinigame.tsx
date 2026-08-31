@@ -2,8 +2,10 @@
 
 import { SmartImage } from "@/components/common/SmartImage";
 import { TimerView } from "@/components/common/TimerView";
-import { getPublicMinigame } from "@/lib/selectors";
+import { DisplayGoogleMaps } from "@/components/display/DisplayGoogleMaps";
+import { getPublicGoogleMaps, getPublicMinigame } from "@/lib/selectors";
 import type { GameState } from "@/lib/types";
+import { cn } from "@/lib/util";
 
 /* ============================================================
    Projekce minihry — zadání, instrukce, obrázky, timer.
@@ -11,7 +13,10 @@ import type { GameState } from "@/lib/types";
    ============================================================ */
 
 export function DisplayMinigame({ state }: { state: GameState }) {
+  // Speciální varianta minihry má vlastní obrazovku.
+  const googleMaps = getPublicGoogleMaps(state);
   const mg = getPublicMinigame(state);
+  if (googleMaps) return <DisplayGoogleMaps view={googleMaps} />;
   if (!mg) return null;
   const img = mg.images[mg.imageIndex];
 
@@ -28,6 +33,11 @@ export function DisplayMinigame({ state }: { state: GameState }) {
           >
             {mg.title}
           </div>
+          {mg.subtitle && (
+            <div className="mt-0.5 font-display text-[clamp(1rem,2.8vh,1.9rem)] tracking-[0.15em] text-ink-dim">
+              {mg.subtitle}
+            </div>
+          )}
         </div>
         <div className="ml-auto">
           <TimerView timer={mg.timer} size="xl" />
@@ -66,6 +76,35 @@ export function DisplayMinigame({ state }: { state: GameState }) {
                 </li>
               ))}
             </ol>
+
+            {/* Finále: sázky musí být jasné dopředu. */}
+            {mg.isFinal && (
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {[1, 2, 3, 4].map((place) => (
+                  <span
+                    key={place}
+                    className={cn(
+                      "flex items-baseline gap-2 rounded-xl border px-4 py-2",
+                      place === 1
+                        ? "border-accent/60 bg-accent/10"
+                        : "border-line bg-surface",
+                    )}
+                  >
+                    <span className="font-display text-[clamp(0.9rem,2.2vh,1.4rem)] text-ink-dim">
+                      {place}.
+                    </span>
+                    <span
+                      className={cn(
+                        "font-display tabular text-[clamp(1.2rem,3.2vh,2.2rem)]",
+                        place === 1 ? "text-accent" : "text-ink",
+                      )}
+                    >
+                      +{mg.placementPoints[place] ?? 0}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
           </>
         )}
       </main>

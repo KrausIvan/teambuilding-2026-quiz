@@ -3,17 +3,28 @@
 import { AudioVisual } from "@/components/common/AudioVisual";
 import { SmartImage } from "@/components/common/SmartImage";
 import { TimerView } from "@/components/common/TimerView";
-import { getCurrentTeam, getPublicQuestion } from "@/lib/selectors";
+import { DisplayRapBattle } from "@/components/display/DisplayRapBattle";
+import {
+  getCurrentTeam,
+  getPublicQuestion,
+  getPublicRapBattle,
+  type PublicQuestionView,
+} from "@/lib/selectors";
 import type { GameState } from "@/lib/types";
+import { useImageAvailable } from "@/lib/useImageAvailable";
+import { cn } from "@/lib/util";
 
 /* ============================================================
    Projekce otázky. Renderuje POUZE veřejný view model —
    odpověď se do DOMu dostane až po REVEAL.
+   Speciální challenge (Rap Battle) má vlastní obrazovku.
    ============================================================ */
 
 export function DisplayQuestion({ state }: { state: GameState }) {
+  const battle = getPublicRapBattle(state);
   const q = getPublicQuestion(state);
   const team = getCurrentTeam(state);
+  if (battle) return <DisplayRapBattle battle={battle} />;
   if (!q) return null;
 
   return (
@@ -50,29 +61,7 @@ export function DisplayQuestion({ state }: { state: GameState }) {
 
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 text-center">
         {q.revealed ? (
-          <div className="animate-pop-in">
-            <div className="text-[clamp(1rem,2.4vh,1.6rem)] font-bold tracking-[0.35em] text-ink-dim">
-              SPRÁVNÁ ODPOVĚĎ
-            </div>
-            <div
-              className="mt-4 font-display text-[clamp(2.6rem,9vh,6.5rem)] leading-tight text-accent"
-              style={{ textShadow: "0 0 50px rgba(245,181,63,0.45)" }}
-            >
-              {q.answer ?? "—"}
-            </div>
-            {q.explanation && (
-              <p className="mx-auto mt-5 max-w-4xl text-[clamp(1.1rem,2.8vh,1.9rem)] text-ink-dim">
-                {q.explanation}
-              </p>
-            )}
-            {q.answerImageSrc && (
-              <SmartImage
-                src={q.answerImageSrc}
-                alt="Odpověď"
-                className="mx-auto mt-5 max-h-[36vh] rounded-2xl border border-line object-contain"
-              />
-            )}
-          </div>
+          <AnswerReveal question={q} />
         ) : (
           <>
             <p
@@ -108,6 +97,60 @@ export function DisplayQuestion({ state }: { state: GameState }) {
           </>
         )}
       </main>
+    </div>
+  );
+}
+
+/* ============================================================
+   Reveal odpovědi. S obrázkem dvousloupcový layout (16:9),
+   bez obrázku vycentrovaný text — nikdy „rozbitá“ ikona.
+   ============================================================ */
+
+function AnswerReveal({ question }: { question: PublicQuestionView }) {
+  const hasImage = useImageAvailable(question.answerImageSrc);
+
+  const answerBlock = (
+    <div className={cn(hasImage ? "min-w-0 flex-1 text-left" : "max-w-5xl text-center")}>
+      <div className="text-[clamp(1rem,2.4vh,1.6rem)] font-bold tracking-[0.35em] text-ink-dim">
+        SPRÁVNÁ ODPOVĚĎ
+      </div>
+      <div
+        className={cn(
+          "mt-4 font-display leading-tight text-accent",
+          hasImage
+            ? "text-[clamp(2.2rem,7.5vh,5rem)]"
+            : "text-[clamp(2.6rem,9vh,6.5rem)]",
+        )}
+        style={{ textShadow: "0 0 50px rgba(245,181,63,0.45)" }}
+      >
+        {question.answer ?? "—"}
+      </div>
+
+      {question.explanation && (
+        <div className={cn("mt-6", hasImage ? "" : "mx-auto max-w-4xl")}>
+          <div className="text-[clamp(0.85rem,2vh,1.25rem)] font-bold tracking-[0.3em] text-ink-dim">
+            VĚDĚLI JSTE?
+          </div>
+          <p className="mt-2 text-[clamp(1.05rem,2.6vh,1.8rem)] leading-snug text-ink">
+            {question.explanation}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+
+  if (!hasImage || !question.answerImageSrc) {
+    return <div className="animate-pop-in">{answerBlock}</div>;
+  }
+
+  return (
+    <div className="flex w-full max-w-[92vw] items-center justify-center gap-10 animate-pop-in">
+      {answerBlock}
+      <SmartImage
+        src={question.answerImageSrc}
+        alt={question.answerImageAlt ?? "Ilustrace k odpovědi"}
+        className="max-h-[62vh] w-[38%] shrink-0 rounded-2xl border border-line object-contain"
+      />
     </div>
   );
 }
