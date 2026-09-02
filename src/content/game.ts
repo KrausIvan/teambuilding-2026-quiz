@@ -61,6 +61,26 @@ const ZNELKA_FLOW = [
 /** Čas na odpověď po přehrání znělky (s). */
 const ZNELKA_TIME_LIMIT = 15;
 
+/* ---- HLEDEJ: společná pravidla, příprava a bezpečnost ---- */
+
+/** Veřejná pravidla — vidí je i projektor. */
+const HLEDEJ_RULES = [
+  "Hledá jen tým na tahu — klidně se rozdělte.",
+  "Hledat můžete v chatě i v jejím bezpečném okolí.",
+  "Musíte být zpátky před vypršením času.",
+];
+
+const HLEDEJ_PREPARATION = [
+  "Vymezit týmům, kam smí (chata + bezprostřední okolí).",
+  "Mít volný průchod — nikdo nemá překážet v cestě.",
+];
+
+const HLEDEJ_SAFETY = [
+  "Nelézt do zamčených ani soukromých prostor.",
+  "Neničit zařízení chaty a nebrat věci cizím lidem.",
+  "Nelézt na nebezpečná místa — ani kvůli bodům.",
+];
+
 export const QUESTIONS: Question[] = [
   // ===================== ZNAČKY (image) =====================
   {
@@ -68,50 +88,67 @@ export const QUESTIONS: Question[] = [
     categoryId: "znacky",
     points: 100,
     type: "image",
-    title: "Dominantní barva",
-    prompt: "Které značce patří tato ikonická barva?",
-    imageSrc: "/images/brands/mock-100.svg",
-    answer: "MOCK — doplňte značku",
-    hostNotes: [
-      "Nahraďte obrázek v public/images/brands/ a upravte answer v src/content/game.ts.",
-    ],
-    mock: true,
+    title: "Barvy značky",
+    prompt: "Které značce patří tyto barvy?",
+    imageSrc: "/images/brands/lidl-detail.jpg",
+    answer: "LIDL",
+    answerDisplay: "LIDL",
+    answerImageSrc: "/images/brands/lidl-full.jpg",
+    answerImageAlt: "Logo Lidl",
+    moderator: {
+      evaluation: ["Uznat: Lidl.", "Nejlehčí značka — barvy jsou hodně nápadné."],
+    },
   },
   {
     id: "znacky-200",
     categoryId: "znacky",
     points: 200,
     type: "image",
-    title: "Část loga",
-    prompt: "Poznáte značku podle výřezu loga?",
-    imageSrc: "/images/brands/mock-200.svg",
-    answer: "MOCK — doplňte značku",
-    hostNotes: ["Nahraďte výřez loga vlastním obrázkem."],
-    mock: true,
+    title: "Detail loga",
+    prompt: "Poznáte značku podle tohoto detailu?",
+    imageSrc: "/images/brands/barbie-detail.jpg",
+    answer: "Barbie",
+    answerDisplay: "BARBIE",
+    answerImageSrc: "/images/brands/barbie-full.jpg",
+    answerImageAlt: "Logo Barbie",
+    moderator: {
+      evaluation: ["Uznat: Barbie."],
+    },
   },
   {
     id: "znacky-300",
     categoryId: "znacky",
     points: 300,
     type: "image",
-    title: "Část obalu",
-    prompt: "Z jakého produktu je tento kousek obalu?",
-    imageSrc: "/images/brands/mock-300.svg",
-    answer: "MOCK — doplňte značku / produkt",
-    hostNotes: ["Nahraďte detail packagingu vlastním obrázkem."],
-    mock: true,
+    title: "Detail loga",
+    prompt: "Poznáte značku podle tohoto detailu?",
+    imageSrc: "/images/brands/duolingo-detail.jpg",
+    answer: "Duolingo",
+    answerDisplay: "DUOLINGO",
+    answerImageSrc: "/images/brands/duolingo-full.jpg",
+    answerImageAlt: "Logo Duolingo",
+    moderator: {
+      evaluation: ["Uznat: Duolingo.", "„Ta zelená sova“ uznat jen po doplnění názvu."],
+    },
   },
   {
     id: "znacky-400",
     categoryId: "znacky",
     points: 400,
     type: "image",
-    title: "Detail brand identity",
-    prompt: "Který brand používá tento detail vizuální identity?",
-    imageSrc: "/images/brands/mock-400.svg",
-    answer: "MOCK — doplňte značku",
-    hostNotes: ["Nejtěžší úroveň — font, vzor nebo drobný detail identity."],
-    mock: true,
+    title: "Slogan značky",
+    prompt: "Které značce patří tento slogan?",
+    imageSrc: "/images/brands/northface-detail.jpg",
+    answer: "The North Face",
+    answerDisplay: "THE NORTH FACE",
+    answerImageSrc: "/images/brands/northface-full.jpg",
+    answerImageAlt: "Logo The North Face",
+    moderator: {
+      evaluation: [
+        "Uznat: The North Face, North Face.",
+        "Samotné „TNF“ uznat, pokud tým dodá celý název.",
+      ],
+    },
   },
 
   // ===================== WTF ZNALOSTI (text) =====================
@@ -418,44 +455,45 @@ export const QUESTIONS: Question[] = [
     type: "challenge",
     title: "HŘÍŠNÝ TANEC",
     prompt:
-      "Vyberte dvojici. Podívejte se na originální taneční scénu a potom ji co nejvěrněji naparodujte.",
+      "Celý tým dostane 5 minut mimo místnost na nacvičení taneční scény z Hříšného tance. Potom ji zahrajete před ostatními.",
     instructions: [
-      "Vyberte dva členy týmu.",
-      "Nejprve pozorně sledujte originální ukázku.",
-      "Potom dostanete krátký čas na domluvu.",
-      "Po opětovném spuštění hudby / ukázky scénu co nejvěrněji napodobte.",
-      "Není nutné provádět nebezpečné zvedačky nebo jiné riskantní prvky.",
+      "Zapojit se musí celý tým — role si rozdělte.",
+      "Nemusí všichni tancovat hlavní pár: tanečníci, obecenstvo, komparz.",
+      "Během přípravy smíte používat telefon a pouštět si scénu.",
+      "Máte 5 minut, pak se vrátíte a scénu zahrajete.",
+      "Nebezpečné zvedačky ani akrobacie nejsou povinné.",
     ],
-    // Časomíra slouží na 30sekundovou přípravu dvojice mezi ukázkou a výkonem.
-    timeLimit: 30,
+    // Časomíra měří 5 minut přípravy mimo místnost.
+    timeLimit: 300,
     owner: "IVAN",
     moderator: {
       preparation: [
-        "Před akcí otevřít referenční video.",
-        "Zvolit konkrétní cca 20–30sekundový úsek.",
-        "Ověřit zvuk.",
+        "Před akcí vybrat referenční scénu a mít ji po ruce.",
+        "Ověřit, že tým má kam odejít nacvičovat.",
         "Přesný YouTube odkaz zatím ještě není dodán.",
       ],
       links: [
         {
           label: "Hříšný tanec – referenční YouTube scéna",
           status: "pending",
-          note: "TODO IVAN – dodat přesný YouTube odkaz a timestamp / začátek a konec úseku.",
+          note: "TODO IVAN – dodat referenční YouTube video / scénu a timestamp.",
         },
       ],
       flow: [
-        "Pustit originální ukázku.",
-        "Po ukázce dát dvojici 30 sekund na přípravu (časomíra je na 30 s).",
-        "Spustit hudbu / ukázku znovu.",
-        "Dvojice napodobuje scénu.",
-        "Po dokončení kliknout SPLNĚNO.",
+        "Vysvětli challenge a pusť týmu referenční scénu.",
+        "Celý tým odejde z hlavní místnosti.",
+        "Spusť časomíru na 5 minut.",
+        "Tým si scénu studuje, rozdělí role a nacvičuje.",
+        "Po návratu tým scénu zahraje před ostatními.",
+        "Potom klikni SPLNĚNO nebo NESPLNĚNO.",
       ],
       evaluation: [
-        "Musí se zapojit dva členové.",
-        "Musí se pokusit napodobit celou určenou pasáž.",
-        "Kvalita se nehodnotí porotou.",
-        "Nebezpečný lift není povinný.",
+        "Musí se zapojit celý tým — každý má nějakou roli.",
+        "Musí scénu skutečně odehrát, ne jen popsat.",
+        "Kvalita tance se nehodnotí.",
+        "SPLNĚNO +200 · odmítnou nebo nedokončí −100.",
       ],
+      safety: ["Nebezpečné zvedačky a akrobacie nevynucovat."],
     },
   },
   {
@@ -471,31 +509,57 @@ export const QUESTIONS: Question[] = [
       "Spodní prádlo se samozřejmě nevyměňuje.",
       "Vyměňte všechny běžné svrchní kusy oblečení, které lze rozumně vyměnit.",
       "Pokud nějaký kus objektivně nejde kvůli velikosti obléct, není to automaticky fail.",
-      "Po převlečení se vraťte a oba předveďte 10sekundovou runway.",
-      "Vyměněný outfit musí zůstat na sobě až do konce následující minihry.",
+      "Po převlečení se vraťte na módní přehlídku ve stylu Victoria's Secret.",
+      "Vyměněný outfit vám zůstane až do konce celé hry.",
     ],
     timeLimit: 240,
     grantsEffect: { type: "outfit-swap" },
     moderator: {
       preparation: [
-        "Ověřit, kde se mohou účastníci soukromě převléct.",
+        "VZÍT VELKÉ BATERKY / SVÍTILNY — nasvěcují runway.",
+        "Ověřit baterie / nabití baterek.",
+        "Připravit runway hudbu a zvuk.",
+        "Najít prostor na runway a možnost ztlumit nebo zhasnout světla.",
+        "Zajistit soukromé místo na převlečení.",
         "Upozornit, že účast dvojice je dobrovolná.",
       ],
+      links: [
+        {
+          label: "Runway hudba — reference 1",
+          url: "https://www.youtube.com/watch?v=EyT6aDlbgqU",
+          status: "ready",
+          note: "Pustit až při návratu dvojice. Hráčům neukazovat obrazovku.",
+        },
+        {
+          label: "Rihanna – Phresh Out the Runway (VS Fashion Show 2012)",
+          url: "https://www.youtube.com/watch?v=Uaax-B8oNlY",
+          status: "ready",
+          note: "Alternativa k runway hudbě.",
+        },
+      ],
       flow: [
-        "Tým vybere dobrovolnou dvojici.",
-        "Dvojice se převlékne mimo hlavní prostor.",
-        "Po návratu oba udělají cca 10sekundovou runway.",
-        "Po splnění se automaticky vytvoří Outfit Swap efekt.",
-        "Připomenout, že outfit musí zůstat až do konce následující minihry.",
+        "Tým vybere dobrovolnou dvojici — holku a kluka.",
+        "Dvojice se převlékne mimo hlavní prostor, v soukromí.",
+        "Mezitím připrav runway: ztlum světla, rozdej baterky publiku.",
+        "Moderátoři nasvítí runway velkými baterkami.",
+        "Po návratu spusť runway hudbu.",
+        "Dvojice předvede výraznou módní přehlídku, ostatní jsou publikum.",
+        "Potom klikni SPLNĚNO nebo NESPLNĚNO.",
       ],
       evaluation: [
         "Spodní prádlo se nemění.",
         "Velikostně nemožný kus není automaticky fail.",
-        "Musí proběhnout skutečná výměna většiny rozumně vyměnitelných svrchních kusů.",
-        "Oba musí udělat runway.",
+        "Musí proběhnout skutečná výměna — symbolická výměna jednoho doplňku nestačí.",
+        "Runway musí proběhnout.",
+        "SPLNĚNO +300 · odmítnou nebo nedokončí −150.",
       ],
       reminders: [
-        "Po následující minihře aplikace připomene, že se mohou převléct zpět.",
+        "Vyměněný outfit zůstává až do KONCE CELÉ HRY, ne jen do minihry.",
+        "Aplikace ti drží připomínku v pruhu pod horní lištou.",
+      ],
+      safety: [
+        "Převlékání vždy mimo hlavní místnost a dobrovolně.",
+        "Nevynucovat kus oblečení, který objektivně nesedí.",
       ],
     },
   },
@@ -512,6 +576,7 @@ export const QUESTIONS: Question[] = [
       "Dostanete 30 sekund na přípravu.",
       "Challenger rapuje 30 sekund.",
       "Opponent rapuje 30 sekund.",
+      "Rappeři si můžou vzít připravené rekvizity a nastylovat se.",
       "Zbytek obou týmů tvoří hype crew / publikum.",
       "Vtipné dissy jsou povolené, ale cílem je zábava, ne skutečné osobní útoky.",
       "O vítězi rozhodne porota.",
@@ -520,6 +585,7 @@ export const QUESTIONS: Question[] = [
     specialChallenge: { type: "rap-battle" },
     moderator: {
       preparation: [
+        "REKVIZITY: šátek, řetěz, doutník (rekvizita), bílé tílko, baseballová čepice.",
         "Otevřít beat před challenge.",
         "Zkontrolovat zvuk.",
         "Připravit porotu na jednoduché rozhodnutí A/B.",
@@ -536,10 +602,12 @@ export const QUESTIONS: Question[] = [
       flow: [
         "Challenger vybere soupeřův tým.",
         "Oba týmy zvolí jednoho rappera.",
+        "Nabídni rapperům rekvizity — nech je nastylovat.",
+        "Dej jim chvíli na převlečení a přípravu výstupu.",
         "Otevřít beat.",
         "30 sekund příprava.",
-        "Challenger 30 sekund.",
-        "Opponent 30 sekund.",
+        "Challenger 30 sekund — jeho tým hypuje a dělá atmosféru.",
+        "Opponent 30 sekund — jeho tým hypuje.",
         "Porota rozhodne vítěze.",
         "Moderátor zadá výsledek do aplikace.",
       ],
@@ -560,60 +628,108 @@ export const QUESTIONS: Question[] = [
     categoryId: "hledej",
     points: 100,
     type: "search",
-    title: "MOCK · Hledej 100",
-    prompt: "Přineste předmět, který je celý žlutý.",
-    instructions: [
-      "Hledat může celý tým.",
-      "Předmět musí být u moderátora před vypršením času.",
-    ],
-    timeLimit: 60,
-    hostNotes: ["MOCK obsah — upravte podle prostoru, kde se hraje."],
-    mock: true,
+    title: "PŘEŽITÍ",
+    prompt: "Přineste něco, co by vám pomohlo přežít noc venku.",
+    instructions: [...HLEDEJ_RULES, "Po návratu máte 10 sekund na vysvětlení."],
+    timeLimit: 45,
+    moderator: {
+      preparation: HLEDEJ_PREPARATION,
+      flow: [
+        "Přečti zadání a spusť 45 s.",
+        "Tým se může rozdělit, ale musí být zpátky před koncem času.",
+        "Po návratu nech tým 10 sekund vysvětlit, k čemu předmět je.",
+      ],
+      evaluation: [
+        "Stačí rozumně obhajitelné využití — nemusí to být dokonalé.",
+        "SPLNĚNO +100 · NESPLNĚNO nebo nestihnou čas −50.",
+      ],
+      safety: HLEDEJ_SAFETY,
+    },
   },
   {
     id: "hledej-200",
     categoryId: "hledej",
     points: 200,
     type: "search",
-    title: "MOCK · Hledej 200",
-    prompt: "Přineste předmět, který je starší než 10 let.",
+    title: "ZOMBIE APOKALYPSA",
+    prompt:
+      "Přineste něco, co nebylo vyrobené jako zbraň, ale vzali byste si to do zombie apokalypsy.",
     instructions: [
-      "Hledat může celý tým.",
-      "Stáří předmětu musíte umět obhájit.",
+      ...HLEDEJ_RULES,
+      "Po návratu máte 10 sekund na obhajobu.",
+      "S předmětem se nemává po lidech.",
     ],
     timeLimit: 60,
-    hostNotes: ["MOCK obsah — upravte podle prostoru, kde se hraje."],
-    mock: true,
+    moderator: {
+      preparation: HLEDEJ_PREPARATION,
+      flow: [
+        "Přečti zadání a spusť 60 s.",
+        "Po návratu nech tým 10 sekund obhájit výběr.",
+      ],
+      evaluation: [
+        "Předmět nesmí být vyrobený jako zbraň.",
+        "SPLNĚNO +200 · NESPLNĚNO −100.",
+      ],
+      safety: [
+        ...HLEDEJ_SAFETY,
+        "Předmět se nesmí nebezpečně používat ani jím máchat po lidech.",
+      ],
+    },
   },
   {
     id: "hledej-300",
     categoryId: "hledej",
     points: 300,
     type: "search",
-    title: "MOCK · Hledej 300",
-    prompt: "Přineste 3 předměty, jejichž názvy začínají na stejné písmeno.",
+    title: "JINÉ VYUŽITÍ",
+    prompt:
+      "Přineste něco, co dokážete použít úplně jinak, než k čemu to bylo původně vyrobené.",
     instructions: [
-      "Hledat může celý tým.",
-      "Všechny tři předměty musí být na stole moderátora před koncem časomíry.",
+      ...HLEDEJ_RULES,
+      "Po návratu řeknete původní využití a předvedete to nové.",
     ],
     timeLimit: 75,
-    hostNotes: ["MOCK obsah — upravte podle prostoru, kde se hraje."],
-    mock: true,
+    moderator: {
+      preparation: HLEDEJ_PREPARATION,
+      flow: [
+        "Přečti zadání a spusť 75 s.",
+        "Po návratu musí tým říct původní využití.",
+        "Potom musí ukázat nebo vysvětlit nové kreativní využití.",
+      ],
+      evaluation: [
+        "Musí zaznít obojí — původní i nové využití.",
+        "SPLNĚNO +300 · NESPLNĚNO −150.",
+      ],
+      safety: HLEDEJ_SAFETY,
+    },
   },
   {
     id: "hledej-400",
     categoryId: "hledej",
     points: 400,
     type: "search",
-    title: "MOCK · Hledej 400",
-    prompt: "Přineste předmět, který nemá žádný jiný tým.",
+    title: "PRODEJ ZA 1 000 Kč",
+    prompt:
+      "Přineste něco z chaty nebo jejího okolí, co byste nám dokázali prodat za 1 000 Kč.",
     instructions: [
-      "Každý tým přinese jeden předmět.",
-      "Pokud má stejný předmět více týmů, nezíská ho nikdo z nich.",
+      ...HLEDEJ_RULES,
+      "Po návratu máte 20 sekund na prodejní pitch.",
     ],
     timeLimit: 90,
-    hostNotes: ["MOCK obsah — vyhodnocuje se až po přinesení všech předmětů."],
-    mock: true,
+    moderator: {
+      preparation: HLEDEJ_PREPARATION,
+      flow: [
+        "Přečti zadání a spusť 90 s.",
+        "Po návratu dej týmu 20 sekund na sales pitch.",
+      ],
+      evaluation: [
+        "Nehodnotí se skutečná cena předmětu, ale kreativita pitche.",
+        "Splněno = přinesou předmět v limitu a odprezentují pitch.",
+        "SPLNĚNO +400 · odmítnou / nestihnou / neudělají pitch −200.",
+        "Rozhodnutí moderátora je finální.",
+      ],
+      safety: HLEDEJ_SAFETY,
+    },
   },
 ];
 

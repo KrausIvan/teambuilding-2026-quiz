@@ -3,7 +3,7 @@
 import { Check, ExternalLink, Loader2, X as XIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal } from "@/components/common/Modal";
-import { PUBLIC_RULES } from "@/content/config";
+import { PRE_EVENT_ITEMS, PUBLIC_RULES } from "@/content/config";
 import { MINIGAMES } from "@/content/minigames";
 import { useHost } from "@/lib/host-context";
 import {
@@ -151,15 +151,18 @@ function RulesTab() {
           {half(200)}, 300→−{half(300)}, 400→−{half(400)}).
         </Li>
         <Li>Skóre může jít do mínusu — to je záměr.</Li>
-        <Li>
-          Minihry 1–4 podle pořadí: <b>{placements}</b>.
-        </Li>
+        <Li>Každá minihra boduje jinak — viz sekce MINIHRY níže.</Li>
         {finalPlacements && (
           <Li>
-            <b className="text-accent">{finalMg?.title} (finále)</b>: {finalPlacements}.
+            <b className="text-accent">{finalMg?.title} (finále)</b> podle pořadí:{" "}
+            {finalPlacements}.
           </Li>
         )}
         <Li>Výjimka: Rap Battle (Trapárny 400) má vlastní duelové bodování — viz otázka.</Li>
+        <Li>
+          Obecné pořadí 1.–4. ({placements}) se používá jen tam, kde minihra
+          nemá vlastní bodování.
+        </Li>
       </Section>
 
       <Section title="BĚŽNÝ TAH">
@@ -198,17 +201,17 @@ function RulesTab() {
 
       <Section title="SPECIÁLNÍ EFEKTY">
         <Li>
-          <b>Výměna outfitů</b> (Trapárny 300, splněno): dvojice zůstává převlečená do
-          konce minihry aktuálního kola.
+          <b>Výměna outfitů</b> (Trapárny 300, splněno): dvojice zůstává převlečená{" "}
+          <b className="text-warning">až do konce celé hry</b>.
         </Li>
         <Li>Aktivní efekt vidíš v oranžovém pruhu pod horní lištou.</Li>
         <Li>
-          Po minihře pruh zezelená: „VÝMĚNA OUTFITŮ SKONČILA — hráči se mohou převléct
-          zpět.“ Řekni jim to nahlas.
+          Po poslední minihře pruh zezelená: „VÝMĚNA OUTFITŮ SKONČILA — hráči se mohou
+          převléct zpět.“ Řekni jim to nahlas.
         </Li>
       </Section>
 
-      <Section title="MINIHRY">
+      <Section title="MINIHRY — KAŽDÁ BODUJE JINAK">
         {MINIGAMES.map((m) => (
           <Li key={m.id}>
             <b>
@@ -216,13 +219,17 @@ function RulesTab() {
             </b>
             {m.owner && <span className="text-ink-dim"> · vede {m.owner}</span>}
             {m.mock && <span className="text-warning"> · MOCK</span>}
-            {m.variant === "google-maps" && (
-              <span className="text-ink-dim">
-                {" "}
-                — interní body 0/1/3 za lokaci, pak pořadí
-              </span>
-            )}
-            {m.isFinal && <span className="text-accent"> — FINAL, vlastní body</span>}
+            <span className="block text-xs text-ink-dim">
+              {m.variant === "winner-takes-all"
+                ? `vítěz +${m.awardPoints ?? 0}, ostatní 0 — vybereš jeden tým`
+                : m.variant === "per-team-success"
+                  ? `každý tým zvlášť: splněno +${m.awardPoints ?? 0}, nesplněno 0`
+                  : m.variant === "google-maps"
+                    ? "body 0 / +50 / +100 přímo u každé ze 4 lokací (max 400)"
+                    : m.isFinal
+                      ? `pořadí 1.–4. → ${finalPlacements}`
+                      : `pořadí 1.–4. → ${placements}`}
+            </span>
           </Li>
         ))}
       </Section>
@@ -296,6 +303,24 @@ function ChecklistTab({ assetOk }: { assetOk: Record<string, boolean> }) {
             <AssetDot ok={assetOk[path]} />
             <code className="truncate text-ink-dim">{path}</code>
           </div>
+        ))}
+      </Section>
+
+      <Section title="CO PŘIVÉZT (fyzické věci)">
+        {PRE_EVENT_ITEMS.map((group) => (
+          <details
+            key={group.group}
+            className="rounded-lg border border-line bg-elevated px-3 py-2"
+          >
+            <summary className="cursor-pointer select-none text-sm font-bold">
+              {group.group}
+            </summary>
+            <div className="mt-1.5 space-y-1 text-sm">
+              {group.items.map((item, i) => (
+                <Li key={i}>{item}</Li>
+              ))}
+            </div>
+          </details>
         ))}
       </Section>
 

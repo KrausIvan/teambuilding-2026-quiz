@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { QUESTIONS, QUESTION_BY_ID } from "@/content/game";
 import { MINIGAMES, MINIGAME_BY_ID, MINIGAME_BY_ROUND } from "@/content/minigames";
-import { DEFAULT_SETTINGS } from "@/content/config";
+import { DEFAULT_SETTINGS, PREGAME_CONTENT } from "@/content/config";
 import { exportGameJson, importGameJson, validateState } from "@/lib/persistence";
 import { createInitialState, gameReducer, type GameAction } from "@/lib/reducer";
 import {
@@ -15,8 +15,6 @@ import {
   getPublicQuestion,
   getPublicRapBattle,
   getStandings,
-  googleMapsHasTie,
-  googleMapsStandings,
   googleMapsTotals,
   placementPointsFor,
   timerRemainingMs,
@@ -584,35 +582,43 @@ describe("rap battle (Trapárny 400)", () => {
 });
 
 describe("outfit swap efekt (Trapárny 300)", () => {
-  it("splněná trapárna 300 vytvoří efekt, nesplněná ne", () => {
+  it("splněná trapárna 300 vytvoří efekt platný do konce hry, nesplněná ne", () => {
     const ok = playQuestion(startedGame(), "traparny-300", "correct");
     expect(activeEffects(ok).length).toBe(1);
     expect(activeEffects(ok)[0].type).toBe("outfit-swap");
-    expect(activeEffects(ok)[0].expiresAfterMinigameRound).toBe(1);
+    // efekt nekončí po minihře kola, ale až po poslední (5.) minihře
+    expect(activeEffects(ok)[0].expiresAfterMinigameRound).toBe(5);
     expect(ok.teams.find((t) => t.id === activeEffects(ok)[0].teamId)?.score).toBe(300);
 
     const failed = playQuestion(startedGame(), "traparny-300", "wrong");
     expect(activeEffects(failed).length).toBe(0);
   });
 
-  it("efekt končí po minihře daného kola a pak zmizí", () => {
+  it("efekt přežije všechna kola a skončí až s koncem hry", () => {
     let s = playQuestion(startedGame(), "traparny-300", "correct");
+
+    // kola 1–4: efekt zůstává aktivní i po minihrách
+    for (let round = 1; round <= 4; round++) {
+      s = playRound(s);
+      s = resolveMinigameByRanking(s);
+      expect(activeEffects(s).length, `kolo ${round}`).toBe(1);
+    }
+    expect(s.currentRound).toBe(5);
+
+    // 5. minihra efekt ukončí — host dostane připomenutí
     s = playRound(s);
-    expect(activeEffects(s).length).toBe(1); // stále aktivní během kola
-
     s = run(s, { type: "START_MINIGAME" });
-    expect(activeEffects(s).length).toBe(1); // i během minihry
-
+    expect(activeEffects(s).length).toBe(1);
     s = run(s, {
       type: "RESOLVE_MINIGAME",
       mode: "ranking",
       placements: s.teams.map((t, i) => ({ teamId: t.id, place: i + 1 })),
     });
-    // po minihře: neaktivní, ale host vidí připomenutí
     expect(activeEffects(s).length).toBe(0);
     expect(endedEffects(s).length).toBe(1);
 
     s = run(s, { type: "CONTINUE_AFTER_MINIGAME" });
+    expect(s.phase).toBe("finished");
     expect(s.effects.length).toBe(0);
   });
 
@@ -820,17 +826,13 @@ describe("minihra Tipni si — Google Mapy", () => {
     return run(playRound(atRound3()), { type: "START_MINIGAME" });
   }
 
-  /** Oboduje aktuální lokaci a posune se dál. */
+  /** Oboduje aktuální lokaci, připíše body a posune se dál. */
   function scoreLocation(state: GameState, scores: LocationScore[]): GameState {
     let s = run(state, { type: "GMAPS_PHASE", phase: "scoring" });
     s.teams.forEach((team, i) => {
       s = run(s, { type: "GMAPS_SET_SCORE", teamId: team.id, score: scores[i] });
     });
-    return run(
-      s,
-      { type: "GMAPS_PHASE", phase: "reveal" },
-      { type: "GMAPS_NEXT_LOCATION" },
-    );
+    return run(s, { type: "GMAPS_COMMIT_LOCATION" }, { type: "GMAPS_NEXT_LOCATION" });
   }
 
   it("obsah je finální: 4 lokace, varianta a moderátorské poznámky", () => {
@@ -879,93 +881,97 @@ describe("minihra Tipni si — Google Mapy", () => {
     expect(s.timer?.running).toBe(false);
   });
 
-  it("interní skóre se sčítá po lokacích (0–12)", () => {
+  it("body se připisují přímo u každé lokace (0 / +50 / +100)", () => {
     let s = run(openMinigame(), { type: "GMAPS_PHASE", phase: "guessing" });
     const ids = s.teams.map((t) => t.id);
-    s = scoreLocation(s, [3, 1, 0, 3]);
-    s = scoreLocation(s, [3, 1, 1, 0]);
-    s = scoreLocation(s, [3, 0, 3, 1]);
-    s = scoreLocation(s, [3, 3, 1, 1]);
+    const before = Object.fromEntries(s.teams.map((t) => [t.id, t.score]));
+
+    s = scoreLocation(s, [100, 50, 0, 100]);
+    // body jsou ve skóre hned po první lokaci
+    expect(s.teams.find((t) => t.id === ids[0])!.score).toBe(before[ids[0]] + 100);
+    expect(s.teams.find((t) => t.id === ids[2])!.score).toBe(before[ids[2]]);
+
+    s = scoreLocation(s, [100, 100, 100, 100]);
+    s = scoreLocation(s, [100, 50, 0, 0]);
+    s = scoreLocation(s, [100, 0, 0, 0]);
     expect(s.googleMaps?.phase).toBe("results");
+
     const totals = googleMapsTotals(s);
-    expect(totals[ids[0]]).toBe(12);
-    expect(totals[ids[1]]).toBe(5);
-    expect(totals[ids[2]]).toBe(5);
-    expect(totals[ids[3]]).toBe(5);
+    expect(totals[ids[0]]).toBe(400); // maximum
+    expect(totals[ids[1]]).toBe(200);
+    expect(totals[ids[2]]).toBe(100);
+    expect(totals[ids[3]]).toBe(200);
+    // skóre týmů odpovídá nasbíraným bodům
+    for (const id of ids) {
+      expect(s.teams.find((t) => t.id === id)!.score).toBe(before[id] + totals[id]);
+    }
   });
 
-  it("remíza se detekuje a aplikace pořadí sama nezvolí", () => {
+  it("bodovat lze až po obodování všech týmů a jen jednou", () => {
     let s = run(openMinigame(), { type: "GMAPS_PHASE", phase: "guessing" });
-    s = scoreLocation(s, [3, 3, 1, 0]);
-    s = scoreLocation(s, [0, 0, 1, 3]);
-    s = scoreLocation(s, [0, 0, 1, 0]);
-    s = scoreLocation(s, [0, 0, 0, 0]);
-    expect(googleMapsHasTie(s)).toBe(true);
-    expect(s.googleMaps?.finalOrder).toBeNull();
-    const tied = googleMapsStandings(s).filter((x) => x.tied);
-    expect(tied.length).toBeGreaterThanOrEqual(2);
+    s = run(s, { type: "GMAPS_PHASE", phase: "scoring" });
+    // jen dva týmy obodované → commit nic neudělá
+    s = run(s, { type: "GMAPS_SET_SCORE", teamId: s.teams[0].id, score: 100 });
+    s = run(s, { type: "GMAPS_SET_SCORE", teamId: s.teams[1].id, score: 50 });
+    expect(gameReducer(s, { type: "GMAPS_COMMIT_LOCATION" })).toBe(s);
 
-    // host rozhodne ručně
-    const order = s.teams.map((t) => t.id);
-    s = run(s, { type: "GMAPS_SET_ORDER", order });
-    expect(s.googleMaps?.finalOrder).toEqual(order);
-    expect(googleMapsStandings(s).map((x) => x.rank)).toEqual([1, 2, 3, 4]);
+    s = run(s, { type: "GMAPS_SET_SCORE", teamId: s.teams[2].id, score: 0 });
+    s = run(s, { type: "GMAPS_SET_SCORE", teamId: s.teams[3].id, score: 0 });
+    s = run(s, { type: "GMAPS_COMMIT_LOCATION" });
+    const afterCommit = s.teams.map((t) => t.score);
+    expect(s.googleMaps?.committed).toEqual([0]);
+
+    // druhý commit ani změna bodů už skóre nezmění
+    expect(gameReducer(s, { type: "GMAPS_COMMIT_LOCATION" })).toBe(s);
+    s = run(s, { type: "GMAPS_SET_SCORE", teamId: s.teams[2].id, score: 100 });
+    expect(s.teams.map((t) => t.score)).toEqual(afterCommit);
   });
 
-  it("bez remízy je pořadí jednoznačné", () => {
+  it("ukončení minihry už body nepřidává (mode direct)", () => {
     let s = run(openMinigame(), { type: "GMAPS_PHASE", phase: "guessing" });
-    s = scoreLocation(s, [3, 3, 3, 3]);
-    s = scoreLocation(s, [3, 3, 3, 0]);
-    s = scoreLocation(s, [3, 3, 0, 0]);
-    s = scoreLocation(s, [3, 0, 0, 0]);
-    expect(googleMapsHasTie(s)).toBe(false);
-    expect(googleMapsStandings(s).map((x) => x.rank)).toEqual([1, 2, 3, 4]);
-  });
-
-  it("potvrzení použije placement points z configu a zapíše interní skóre", () => {
-    let s = run(openMinigame(), { type: "GMAPS_PHASE", phase: "guessing" });
-    s = scoreLocation(s, [3, 3, 3, 3]);
-    s = scoreLocation(s, [3, 3, 3, 0]);
-    s = scoreLocation(s, [3, 3, 0, 0]);
-    s = scoreLocation(s, [3, 0, 0, 0]);
+    s = scoreLocation(s, [100, 50, 0, 100]);
+    s = scoreLocation(s, [100, 50, 0, 0]);
+    s = scoreLocation(s, [100, 50, 0, 0]);
+    s = scoreLocation(s, [100, 50, 0, 0]);
     const before = s.teams.map((t) => t.score);
     const totals = googleMapsTotals(s);
-    const order = googleMapsStandings(s).map((x) => x.team.id);
 
     s = run(s, {
       type: "RESOLVE_MINIGAME",
-      mode: "ranking",
-      placements: order.map((teamId, i) => ({ teamId, place: i + 1 })),
+      mode: "direct",
+      points: totals,
       internalScores: totals,
     });
 
-    const pts = s.settings.minigamePlacementPoints;
-    expect(s.teams[0].score).toBe(before[0] + pts[1]);
-    expect(s.teams[3].score).toBe(before[3] + pts[4]);
+    // skóre se NEZMĚNILO — body už byly připsané u lokací
+    expect(s.teams.map((t) => t.score)).toEqual(before);
     expect(s.googleMaps).toBeNull();
+    expect(s.phase).toBe("minigame-results");
     const result = s.minigameResults[s.minigameResults.length - 1];
-    expect(result.minigameId).toBe(MG_ID);
+    expect(result.mode).toBe("direct");
     expect(result.internalScores).toEqual(totals);
-    expect(s.log.some((l) => l.text.includes("Minihra 3"))).toBe(true);
+    // historie má záznamy z lokací, ne jeden souhrnný
+    expect(s.log.some((l) => l.text.includes("lokace 1 (Bangkok)"))).toBe(true);
   });
 
-  it("undo vrátí bodování lokace i přechod na další", () => {
+  it("undo vrátí body za lokaci i přechod na další", () => {
     let s = run(openMinigame(), { type: "GMAPS_PHASE", phase: "guessing" });
-    const teamId = s.teams[0].id;
-    s = run(s, { type: "GMAPS_SET_SCORE", teamId, score: 3 });
-    expect(s.googleMaps?.scores[0][teamId]).toBe(3);
-    s = gameReducer(s, { type: "UNDO" });
-    expect(s.googleMaps?.scores[0][teamId]).toBeUndefined();
+    const before = s.teams.map((t) => t.score);
+    s = scoreLocation(s, [100, 50, 0, 100]);
+    expect(s.teams.map((t) => t.score)).not.toEqual(before);
 
-    s = run(s, { type: "GMAPS_SET_SCORE", teamId, score: 1 }, { type: "GMAPS_NEXT_LOCATION" });
-    expect(s.googleMaps?.locationIndex).toBe(1);
+    // undo přechodu na lokaci 2
     s = gameReducer(s, { type: "UNDO" });
     expect(s.googleMaps?.locationIndex).toBe(0);
+    // undo připsání bodů
+    s = gameReducer(s, { type: "UNDO" });
+    expect(s.teams.map((t) => t.score)).toEqual(before);
+    expect(s.googleMaps?.committed).toEqual([]);
   });
 
   it("rozehraná minihra přežije uložení a načtení", () => {
     let s = run(openMinigame(), { type: "GMAPS_PHASE", phase: "guessing" });
-    s = scoreLocation(s, [3, 1, 0, 3]);
+    s = scoreLocation(s, [100, 50, 0, 100]);
     s = run(s, { type: "GMAPS_PHASE", phase: "scoring" });
     const roundtrip = validateState(JSON.parse(JSON.stringify(s)));
     expect(roundtrip?.googleMaps?.locationIndex).toBe(1);
@@ -1004,28 +1010,28 @@ describe("minihra Tipni si — Google Mapy", () => {
 describe("minihra Vlaštovky", () => {
   const mg = () => MINIGAME_BY_ID["mg-4-origami"];
 
-  it("má finální obsah, 90s časomíru a žádnou speciální logiku", () => {
+  it("má finální obsah, 90s časomíru a variantu vítěz bere vše", () => {
     expect(mg().title).toBe("VLAŠTOVKY");
     expect(mg().subtitle).toBe("KDO DOLETÍ NEJDÁL?");
     expect(mg().owner).toBe("IVAN");
     expect(mg().mock).toBeUndefined();
     expect(mg().timeLimit).toBe(90);
     expect(mg().round).toBe(4);
-    // žádná speciální varianta ani obrázky — vyhodnocuje se fyzicky
-    expect(mg().variant).toBeUndefined();
+    expect(mg().variant).toBe("winner-takes-all");
+    expect(mg().awardPoints).toBe(200);
     expect(mg().images).toBeUndefined();
   });
 
-  it("má host-only poznámky včetně tie-breaku", () => {
+  it("má host-only poznámky včetně tie-breaku a nejdelšího hodu", () => {
     const m = mg().moderator;
     expect(m?.preparation?.length).toBeGreaterThan(0);
     expect(m?.flow?.length).toBeGreaterThan(0);
     expect(m?.evaluation?.some((e) => e.includes("REMÍZA"))).toBe(true);
-    expect(m?.evaluation?.some((e) => e.includes("dva nejlepší platné hody"))).toBe(true);
+    expect(m?.evaluation?.some((e) => e.includes("jediná nejdelší vlaštovka"))).toBe(true);
     expect(m?.reminders?.length).toBeGreaterThan(0);
   });
 
-  it("běží přes obecný minigame flow — 90s timer a ruční ranking", () => {
+  it("vítěz bere +200, ostatní 0", () => {
     let s = startedGame();
     for (let i = 0; i < 3; i++) {
       s = playRound(s);
@@ -1036,18 +1042,17 @@ describe("minihra Vlaštovky", () => {
     expect(s.activeMinigameId).toBe("mg-4-origami");
     expect(s.timer?.totalMs).toBe(90000);
     expect(s.timer?.running).toBe(false);
-    // žádný speciální runtime stav
     expect(s.googleMaps).toBeNull();
 
     const before = s.teams.map((t) => t.score);
-    s = run(s, {
-      type: "RESOLVE_MINIGAME",
-      mode: "ranking",
-      placements: s.teams.map((t, i) => ({ teamId: t.id, place: i + 1 })),
-    });
-    const pts = s.settings.minigamePlacementPoints;
-    expect(s.teams[0].score).toBe(before[0] + pts[1]);
-    expect(s.teams[3].score).toBe(before[3] + pts[4]);
+    const winner = s.teams[2].id;
+    const points = Object.fromEntries(
+      s.teams.map((t) => [t.id, t.id === winner ? 200 : 0]),
+    );
+    s = run(s, { type: "RESOLVE_MINIGAME", mode: "manual", points });
+
+    expect(s.teams.map((t, i) => t.score - before[i])).toEqual([0, 0, 200, 0]);
+    expect(s.log.some((l) => l.text.includes("VLAŠTOVKY (vítěz)"))).toBe(true);
   });
 
   it("display dostane zadání a pravidla, ale ne moderátorské poznámky", () => {
@@ -1063,9 +1068,9 @@ describe("minihra Vlaštovky", () => {
     expect(view?.instructions).toContain("90 SEKUND NA STAVBU.");
     expect(view?.images).toEqual([]);
     const json = JSON.stringify(view);
-    expect(json).not.toContain("pásmo");
+    expect(json).not.toContain("Pásmo");
     expect(json).not.toContain("REMÍZA");
-    expect(json).not.toContain("startovní čáru.");
+    expect(json).not.toContain("Označit jasnou startovní čáru");
   });
 });
 
@@ -1204,10 +1209,10 @@ describe("readiness přehled", () => {
     // pending Ivan: Hříšný tanec (chybí YouTube URL)
     expect(byId["traparny-200"].status).toBe("pending-ivan");
     expect(byId["traparny-200"].detail).toContain("Hříšný tanec");
-    // pending Lea: Kreslení + Pantomima (owner LEA, mock)
-    expect(byId["mg-1-kresleni"].status).toBe("pending-lea");
-    expect(byId["mg-2-pantomima"].status).toBe("pending-lea");
-    // mock bez ownera: Značky + Hledej
+    // Kreslení a Pantomima dostaly finální mechaniku i obsah
+    expect(byId["mg-1-kresleni"].status).toBe("ready");
+    expect(byId["mg-2-pantomima"].status).toBe("ready");
+    // Značky i Hledej jsou nově finální
     for (const id of [
       "znacky-100",
       "znacky-200",
@@ -1218,7 +1223,7 @@ describe("readiness přehled", () => {
       "hledej-300",
       "hledej-400",
     ])
-      expect(byId[id].status).toBe("mock");
+      expect(byId[id].status).toBe("ready");
   });
 
   it("všechny lokální assety ready obsahu existují na disku (včetně lava audia)", () => {
@@ -1278,9 +1283,10 @@ describe("celý průběh akce (integrovaný sanity check)", () => {
     s = playQuestion(s, "znelky-100", "wrong"); // C: −50
     s = playQuestion(s, "hledej-100", "correct"); // D: +100
     expect(s.phase).toBe("round-complete");
-    s = resolveMinigameByRanking(s); // Kreslení (LEA mock — generic flow)
+    s = resolveMinigameByRanking(s); // Kreslení
     expect(s.currentRound).toBe(2);
-    expect(activeEffects(s).length).toBe(0); // outfit swap skončil po minihře 1
+    // outfit swap platí až do konce hry — po 1. minihře stále běží
+    expect(activeEffects(s).length).toBe(1);
 
     // ===== KOLO 2: rap battle jako tah challengera =====
     s = run(s, { type: "SELECT_QUESTION", questionId: "traparny-400" });
@@ -1297,28 +1303,34 @@ describe("celý průběh akce (integrovaný sanity check)", () => {
     s = resolveMinigameByRanking(s); // Pantomima
     expect(s.currentRound).toBe(3);
 
-    // ===== KOLO 3 + Google Mapy s interním skóre =====
+    // ===== KOLO 3 + Google Mapy s přímými body =====
     s = playRound(s);
     s = run(s, { type: "START_MINIGAME" });
     expect(s.googleMaps?.phase).toBe("intro");
     s = run(s, { type: "GMAPS_PHASE", phase: "guessing" });
+    const beforeMaps = Object.fromEntries(s.teams.map((t) => [t.id, t.score]));
     for (let loc = 0; loc < 4; loc++) {
       s = run(s, { type: "GMAPS_PHASE", phase: "scoring" });
-      s = run(s, { type: "GMAPS_SET_SCORE", teamId: teamA, score: 3 });
-      s = run(s, { type: "GMAPS_SET_SCORE", teamId: teamB, score: 1 });
+      s = run(s, { type: "GMAPS_SET_SCORE", teamId: teamA, score: 100 });
+      s = run(s, { type: "GMAPS_SET_SCORE", teamId: teamB, score: 50 });
       s = run(s, { type: "GMAPS_SET_SCORE", teamId: teamC, score: 0 });
-      s = run(s, { type: "GMAPS_SET_SCORE", teamId: teamD, score: loc === 0 ? 3 : 0 });
-      s = run(s, { type: "GMAPS_PHASE", phase: "reveal" }, { type: "GMAPS_NEXT_LOCATION" });
+      s = run(s, { type: "GMAPS_SET_SCORE", teamId: teamD, score: loc === 0 ? 100 : 0 });
+      s = run(s, { type: "GMAPS_COMMIT_LOCATION" }, { type: "GMAPS_NEXT_LOCATION" });
     }
     expect(s.googleMaps?.phase).toBe("results");
-    expect(googleMapsTotals(s)[teamA]).toBe(12);
-    const gmapsOrder = googleMapsStandings(s).map((x) => x.team.id);
+    const mapsTotals = googleMapsTotals(s);
+    expect(mapsTotals[teamA]).toBe(400);
+    expect(mapsTotals[teamB]).toBe(200);
+    expect(mapsTotals[teamD]).toBe(100);
+    // body jsou ve skóre už teď, ukončení minihry je nepřidává
+    expect(s.teams.find((t) => t.id === teamA)!.score).toBe(beforeMaps[teamA] + 400);
     s = run(s, {
       type: "RESOLVE_MINIGAME",
-      mode: "ranking",
-      placements: gmapsOrder.map((teamId, i) => ({ teamId, place: i + 1 })),
-      internalScores: googleMapsTotals(s),
+      mode: "direct",
+      points: mapsTotals,
+      internalScores: mapsTotals,
     });
+    expect(s.teams.find((t) => t.id === teamA)!.score).toBe(beforeMaps[teamA] + 400);
     s = run(s, { type: "CONTINUE_AFTER_MINIGAME" });
     expect(s.currentRound).toBe(4);
 
@@ -1356,6 +1368,125 @@ describe("celý průběh akce (integrovaný sanity check)", () => {
       .filter((l) => l.delta !== undefined)
       .reduce((sum, l) => sum + (l.delta ?? 0), 0);
     expect(total).toBe(logged); // každá změna skóre je v historii
+  });
+});
+
+describe("nové scoring varianty miniher", () => {
+  /** Otevře minihru daného kola. */
+  function openMinigameOfRound(round: number): GameState {
+    let s = startedGame();
+    for (let i = 1; i < round; i++) {
+      s = playRound(s);
+      s = resolveMinigameByRanking(s);
+    }
+    return run(playRound(s), { type: "START_MINIGAME" });
+  }
+
+  it("KRESLENÍ: vítěz +200, ostatní 0 (tajné slovo jen pro hosta)", () => {
+    const mg = MINIGAME_BY_ID["mg-1-kresleni"];
+    expect(mg.variant).toBe("winner-takes-all");
+    expect(mg.awardPoints).toBe(200);
+    expect(mg.mock).toBeUndefined();
+    // tajné slovo je jen v moderátorských poznámkách
+    expect(mg.moderator?.flow?.some((f) => f.includes("SUKNIČKÁŘ"))).toBe(true);
+    expect(JSON.stringify(mg.instructions)).not.toContain("SUKNIČKÁŘ");
+    expect(JSON.stringify(mg.description)).not.toContain("SUKNIČKÁŘ");
+
+    let s = openMinigameOfRound(1);
+    const before = s.teams.map((t) => t.score);
+    const winner = s.teams[1].id;
+    s = run(s, {
+      type: "RESOLVE_MINIGAME",
+      mode: "manual",
+      points: Object.fromEntries(s.teams.map((t) => [t.id, t.id === winner ? 200 : 0])),
+    });
+    expect(s.teams.map((t, i) => t.score - before[i])).toEqual([0, 200, 0, 0]);
+  });
+
+  it("KRESLENÍ: tajné slovo se nedostane na projektor", () => {
+    const s = openMinigameOfRound(1);
+    const view = getPublicMinigame(s);
+    expect(JSON.stringify(view)).not.toContain("SUKNIČKÁŘ");
+    expect(JSON.stringify(view)).not.toContain("tabule");
+  });
+
+  it("PANTOMIMA: každý tým zvlášť ano/ne", () => {
+    const mg = MINIGAME_BY_ID["mg-2-pantomima"];
+    expect(mg.variant).toBe("per-team-success");
+    expect(mg.awardPoints).toBe(200);
+    expect(mg.timeLimit).toBe(90);
+    // slova jsou host-only
+    for (const word of ["mravenečník", "klaustrofobie", "světlomet", "dýně"]) {
+      expect(JSON.stringify(mg.moderator?.preparation)).toContain(word);
+      expect(JSON.stringify(mg.instructions)).not.toContain(word);
+    }
+
+    let s = openMinigameOfRound(2);
+    const before = s.teams.map((t) => t.score);
+    const [a, b, c, d] = s.teams.map((t) => t.id);
+    s = run(s, {
+      type: "RESOLVE_MINIGAME",
+      mode: "manual",
+      points: { [a]: 200, [b]: 0, [c]: 200, [d]: 200 },
+    });
+    expect(s.teams.map((t, i) => t.score - before[i])).toEqual([200, 0, 200, 200]);
+    expect(s.log.filter((l) => l.text.includes("PANTOMIMA (splněno)")).length).toBe(3);
+  });
+
+  it("PANTOMIMA: mohou uspět všechny týmy najednou", () => {
+    let s = openMinigameOfRound(2);
+    const before = s.teams.map((t) => t.score);
+    s = run(s, {
+      type: "RESOLVE_MINIGAME",
+      mode: "manual",
+      points: Object.fromEntries(s.teams.map((t) => [t.id, 200])),
+    });
+    expect(s.teams.map((t, i) => t.score - before[i])).toEqual([200, 200, 200, 200]);
+  });
+
+  it("undo vrátí winner-only i per-team bodování", () => {
+    for (const round of [1, 2]) {
+      let s = openMinigameOfRound(round);
+      const before = s.teams.map((t) => t.score);
+      s = run(s, {
+        type: "RESOLVE_MINIGAME",
+        mode: "manual",
+        points: Object.fromEntries(s.teams.map((t, i) => [t.id, i === 0 ? 200 : 0])),
+      });
+      expect(s.teams[0].score).toBe(before[0] + 200);
+      s = gameReducer(s, { type: "UNDO" });
+      expect(s.teams.map((t) => t.score)).toEqual(before);
+      expect(s.phase).toBe("minigame");
+    }
+  });
+
+  it("první čtyři minihry nepoužívají globální placement scoring", () => {
+    const nonFinal = MINIGAMES.filter((m) => !m.isFinal);
+    expect(nonFinal.length).toBe(4);
+    // každá má vlastní mechaniku, žádná nespoléhá na 200/150/100/50
+    expect(nonFinal.every((m) => m.variant !== undefined)).toBe(true);
+    expect(nonFinal.every((m) => m.placementPointsOverride === undefined)).toBe(true);
+  });
+});
+
+describe("pre-game utajení", () => {
+  it("veřejný text neprozradí roční období", () => {
+    const publicText = JSON.stringify([
+      PREGAME_CONTENT.title,
+      PREGAME_CONTENT.intro,
+      PREGAME_CONTENT.forbidden,
+      PREGAME_CONTENT.allowed,
+      PREGAME_CONTENT.outro,
+    ]).toLowerCase();
+    for (const secret of ["roční období", "jaro", "léto", "podzim", "zima", "season"]) {
+      expect(publicText, `veřejný text prozrazuje „${secret}“`).not.toContain(secret);
+    }
+  });
+
+  it("host má řešení k dispozici", () => {
+    const secret = JSON.stringify(PREGAME_CONTENT.hostSecret).toLowerCase();
+    expect(secret).toContain("roční období");
+    expect(secret).toContain("jaro");
   });
 });
 

@@ -72,6 +72,20 @@ export function HostPregame() {
             </div>
           </div>
           <p className="mt-4 text-sm italic text-ink-dim">{PREGAME_CONTENT.outro}</p>
+
+          <div className="mt-5 rounded-xl border border-danger/50 bg-danger/10 p-3">
+            <div className="text-[10px] font-bold tracking-[0.25em] text-danger">
+              JEN PRO MODERÁTORA — NEŘÍKAT NAHLAS
+            </div>
+            <ul className="mt-1.5 space-y-1 text-sm">
+              {PREGAME_CONTENT.hostSecret.map((line) => (
+                <li key={line} className="flex gap-2">
+                  <span className="shrink-0 text-danger">!</span>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       ) : step === "teams" ? (
         <div className="grid gap-3 sm:grid-cols-2">

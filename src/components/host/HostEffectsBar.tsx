@@ -31,7 +31,7 @@ export function HostEffectsBar() {
             {effectLabel(e.type).toUpperCase()} — {teamName(e.teamId)}
           </b>
           <span className="text-warning/80">
-            Převléct zpět až po Minihře {e.expiresAfterMinigameRound}.
+            Outfit musí zůstat vyměněný do konce hry.
           </span>
         </span>
       ))}

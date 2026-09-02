@@ -70,11 +70,12 @@ export type GameAction =
   | { type: "MINIGAME_IMAGE"; index: number }
   | { type: "GMAPS_PHASE"; phase: GoogleMapsPhase }
   | { type: "GMAPS_SET_SCORE"; teamId: string; score: LocationScore }
+  | { type: "GMAPS_COMMIT_LOCATION" }
   | { type: "GMAPS_NEXT_LOCATION" }
-  | { type: "GMAPS_SET_ORDER"; order: string[] }
   | {
       type: "RESOLVE_MINIGAME";
-      mode: "ranking" | "manual";
+      /** `direct` = body už byly připsané během minihry, jen se zaznamená výsledek. */
+      mode: "ranking" | "manual" | "direct";
       placements?: { teamId: string; place: number }[];
       points?: Record<string, number>;
       /** Interní skóre speciální minihry — uloží se k výsledku pro kontrolu. */
@@ -454,8 +455,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
               type: q.grantsEffect.type,
               teamId,
               activatedRound: s.currentRound,
-              // Outfit zůstává až do dokončení minihry po tomto kole.
-              expiresAfterMinigameRound: s.currentRound,
+              // Outfit zůstává vyměněný až do konce celé hry (po poslední minihře).
+              expiresAfterMinigameRound: ROUNDS_TOTAL,
               active: true,
             }
           : null;
@@ -497,7 +498,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (granted) {
         s = addLog(s, {
           teamId,
-          text: `${team.name} — ${effectLabel(granted.type)} aktivní do konce minihry ${granted.expiresAfterMinigameRound}`,
+          text: `${team.name} — ${effectLabel(granted.type)} aktivní až do konce hry`,
         });
       }
       return touch(s);
@@ -733,7 +734,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
               locationIndex: 0,
               phase: "intro",
               scores: mg.locations!.map(() => ({})),
-              finalOrder: null,
+              committed: [],
             }
           : null,
         flash: null,
@@ -758,14 +759,13 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case "GMAPS_SET_SCORE": {
       const gm = state.googleMaps;
       if (!gm || !teamById(state, action.teamId)) return state;
+      // Po potvrzení lokace se už body nepřepisují (šlo by o dvojí připsání).
+      if (gm.committed.includes(gm.locationIndex)) return state;
       const current = gm.scores[gm.locationIndex] ?? {};
       if (current[action.teamId] === action.score) return state;
 
-      const mg = MINIGAME_BY_ID[gm.minigameId];
-      const label = mg?.locations?.[gm.locationIndex]?.city ?? `Lokace ${gm.locationIndex + 1}`;
-      const s = pushSnapshot(state, `Tipni si — ${label} (bodování)`);
       return touch({
-        ...s,
+        ...state,
         googleMaps: {
           ...gm,
           scores: gm.scores.map((row, i) =>
@@ -773,6 +773,41 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           ),
         },
       });
+    }
+
+    /** Potvrzení lokace — body se PŘÍMO připíšou týmům a zapíšou do historie. */
+    case "GMAPS_COMMIT_LOCATION": {
+      const gm = state.googleMaps;
+      if (!gm || gm.committed.includes(gm.locationIndex)) return state;
+      const mg = MINIGAME_BY_ID[gm.minigameId];
+      const location = mg?.locations?.[gm.locationIndex];
+      const row = gm.scores[gm.locationIndex] ?? {};
+      // Bodovat lze až když má každý tým zvolenou hodnotu.
+      if (!state.teams.every((t) => row[t.id] !== undefined)) return state;
+
+      const label = location?.city ?? `Lokace ${gm.locationIndex + 1}`;
+      let s = pushSnapshot(state, `Tipni si — ${label} (body)`);
+      s = {
+        ...s,
+        teams: s.teams.map((t) => ({ ...t, score: t.score + (row[t.id] ?? 0) })),
+        googleMaps: {
+          ...gm,
+          phase: "reveal",
+          committed: [...gm.committed, gm.locationIndex],
+        },
+        timer: null,
+      };
+      for (const team of s.teams) {
+        const points = row[team.id] ?? 0;
+        if (points !== 0) {
+          s = addLog(s, {
+            teamId: team.id,
+            delta: points,
+            text: `${team.name} +${points} — Minihra ${s.currentRound}: lokace ${gm.locationIndex + 1} (${label})`,
+          });
+        }
+      }
+      return touch(s);
     }
 
     case "GMAPS_NEXT_LOCATION": {
@@ -794,16 +829,6 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         googleMaps: { ...gm, locationIndex: next, phase: "guessing" },
         timer: makeTimer(mg?.timeLimit ?? 30),
       });
-    }
-
-    case "GMAPS_SET_ORDER": {
-      const gm = state.googleMaps;
-      if (!gm) return state;
-      const valid =
-        action.order.length === state.teams.length &&
-        state.teams.every((t) => action.order.includes(t.id));
-      if (!valid) return state;
-      return touch({ ...state, googleMaps: { ...gm, finalOrder: action.order } });
     }
 
     case "MINIGAME_IMAGE": {
@@ -842,13 +867,18 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         }));
       }
 
+      // `direct` = body už byly připsané během minihry (Google Mapy).
+      const alreadyAwarded = action.mode === "direct";
+
       let s = pushSnapshot(state, `Minihra — ${mg.title}`);
       s = {
         ...s,
-        teams: s.teams.map((t) => {
-          const p = placements.find((x) => x.teamId === t.id);
-          return p ? { ...t, score: t.score + p.points } : t;
-        }),
+        teams: alreadyAwarded
+          ? s.teams
+          : s.teams.map((t) => {
+              const p = placements.find((x) => x.teamId === t.id);
+              return p ? { ...t, score: t.score + p.points } : t;
+            }),
         minigameResults: [
           ...s.minigameResults,
           {
@@ -880,16 +910,25 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
           });
         }
       }
-      for (const p of placements) {
-        const team = teamById(s, p.teamId);
-        if (team && p.points !== 0) {
-          s = addLog(s, {
-            teamId: p.teamId,
-            delta: p.points,
-            text: mg.isFinal
-              ? `${team.name} +${p.points} — FINAL CHALLENGE: ${mg.title} (${p.place}. místo)`
-              : `${team.name} +${p.points} — Minihra ${s.currentRound}: ${mg.title} (${p.place}. místo)`,
-          });
+      // U `direct` jsou body v historii už z jednotlivých lokací.
+      if (!alreadyAwarded) {
+        for (const p of placements) {
+          const team = teamById(s, p.teamId);
+          if (team && p.points !== 0) {
+            const suffix =
+              mg.variant === "winner-takes-all"
+                ? "(vítěz)"
+                : mg.variant === "per-team-success"
+                  ? "(splněno)"
+                  : `(${p.place}. místo)`;
+            s = addLog(s, {
+              teamId: p.teamId,
+              delta: p.points,
+              text: mg.isFinal
+                ? `${team.name} +${p.points} — FINAL CHALLENGE: ${mg.title} ${suffix}`
+                : `${team.name} +${p.points} — Minihra ${s.currentRound}: ${mg.title} ${suffix}`,
+            });
+          }
         }
       }
       return touch(s);

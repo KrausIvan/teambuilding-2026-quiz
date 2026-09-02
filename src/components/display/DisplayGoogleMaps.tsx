@@ -102,6 +102,30 @@ function LocationScreen({ view }: { view: PublicGoogleMapsView }) {
                 {view.answerFact}
               </p>
             )}
+            {view.locationPoints && (
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                {view.locationPoints.map((p) => (
+                  <span
+                    key={p.teamName}
+                    className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1"
+                  >
+                    <span
+                      className="size-2 rounded-full"
+                      style={{ background: p.teamColor }}
+                    />
+                    <span className="text-[clamp(0.8rem,1.8vh,1.1rem)]">{p.teamName}</span>
+                    <span
+                      className={cn(
+                        "font-display tabular text-[clamp(0.9rem,2vh,1.3rem)]",
+                        p.points > 0 ? "text-success" : "text-ink-dim",
+                      )}
+                    >
+                      +{p.points}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div>
@@ -134,26 +158,23 @@ function Results({ view }: { view: PublicGoogleMapsView }) {
             key={r.teamName}
             className={cn(
               "flex items-center gap-4 rounded-2xl border bg-surface px-6 py-3 animate-slide-up",
-              r.rank === 1 ? "border-accent/60" : "border-line",
+              i === 0 ? "border-accent/60" : "border-line",
             )}
             style={{ animationDelay: `${i * 130}ms` }}
           >
-            <span className="w-12 font-display text-[clamp(1.4rem,3.6vh,2.4rem)] text-accent">
-              {r.rank}.
-            </span>
             <span className="size-3.5 rounded-full" style={{ background: r.teamColor }} />
             <span className="flex-1 truncate text-[clamp(1.1rem,3vh,2rem)] font-bold">
               {r.teamName}
             </span>
-            <span className="font-display text-[clamp(1.2rem,3.2vh,2.2rem)] tabular">
-              {r.score}
+            <span className="font-display text-[clamp(1.2rem,3.2vh,2.2rem)] tabular text-success">
+              +{r.score}
             </span>
           </li>
         ))}
       </ul>
 
       <div className="text-[clamp(0.9rem,2.2vh,1.4rem)] tracking-[0.3em] text-ink-dim">
-        MAXIMUM JE 12 BODŮ
+        MAXIMUM JE 400 BODŮ
       </div>
     </div>
   );

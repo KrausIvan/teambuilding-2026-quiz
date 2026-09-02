@@ -254,12 +254,9 @@ export function getActiveGoogleMaps(state: GameState): {
 export interface GoogleMapsStanding {
   team: Team;
   score: number;
-  /** Sdílené pořadí — při shodě skóre má víc týmů stejné číslo. */
-  rank: number;
-  tied: boolean;
 }
 
-/** Součet interních bodů (0–12) za všechny odehrané lokace. */
+/** Součet bodů (0–400), které tým v minihře skutečně nasbíral. */
 export function googleMapsTotals(state: GameState): Record<string, number> {
   const totals: Record<string, number> = {};
   for (const team of state.teams) totals[team.id] = 0;
@@ -271,39 +268,15 @@ export function googleMapsTotals(state: GameState): Record<string, number> {
   return totals;
 }
 
-/** Pořadí podle interního skóre; `tied` označuje týmy se shodným skóre. */
+/**
+ * Přehled nasbíraných bodů od nejvyšších.
+ * Žádné pořadí 1.–4. se nedělá — body se připisují přímo u lokací.
+ */
 export function googleMapsStandings(state: GameState): GoogleMapsStanding[] {
   const totals = googleMapsTotals(state);
-  const order = state.googleMaps?.finalOrder;
-
-  const ranked = [...state.teams].sort(
-    (a, b) => (totals[b.id] ?? 0) - (totals[a.id] ?? 0),
-  );
-  const list = order
-    ? // Host už pořadí potvrdil (a případně rozhodl remízu).
-      order
-        .map((id) => state.teams.find((t) => t.id === id))
-        .filter((t): t is Team => !!t)
-    : ranked;
-
-  return list.map((team, i) => {
-    const score = totals[team.id] ?? 0;
-    const tied = state.teams.some((o) => o.id !== team.id && (totals[o.id] ?? 0) === score);
-    return {
-      team,
-      score,
-      // Po potvrzení hostem platí jeho pořadí, jinak sdílené pořadí dle skóre.
-      rank: order ? i + 1 : 1 + ranked.filter((o) => (totals[o.id] ?? 0) > score).length,
-      tied,
-    };
-  });
-}
-
-/** true = aspoň dva týmy mají stejné interní skóre a host to musí rozhodnout. */
-export function googleMapsHasTie(state: GameState): boolean {
-  const totals = googleMapsTotals(state);
-  const values = state.teams.map((t) => totals[t.id] ?? 0);
-  return new Set(values).size !== values.length;
+  return [...state.teams]
+    .map((team) => ({ team, score: totals[team.id] ?? 0 }))
+    .sort((a, b) => b.score - a.score);
 }
 
 export interface PublicGoogleMapsView {
@@ -320,7 +293,9 @@ export interface PublicGoogleMapsView {
   answerCountry?: string;
   answerFact?: string;
   /** Vyplněno POUZE ve fázi `results`. */
-  results?: { teamName: string; teamColor: string; score: number; rank: number }[];
+  results?: { teamName: string; teamColor: string; score: number }[];
+  /** Body, které si týmy odnesou z právě potvrzené lokace (fáze `reveal`). */
+  locationPoints?: { teamName: string; teamColor: string; points: number }[];
 }
 
 /**
@@ -352,7 +327,13 @@ export function getPublicGoogleMaps(state: GameState): PublicGoogleMapsView | nu
           teamName: s.team.name,
           teamColor: s.team.color,
           score: s.score,
-          rank: s.rank,
+        }))
+      : undefined,
+    locationPoints: revealed
+      ? state.teams.map((t) => ({
+          teamName: t.name,
+          teamColor: t.color,
+          points: gm.scores[gm.locationIndex]?.[t.id] ?? 0,
         }))
       : undefined,
   };

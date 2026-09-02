@@ -19,9 +19,14 @@ interface ModeratorNotesProps {
 export function ModeratorNotes({ meta, legacyNotes }: ModeratorNotesProps) {
   const hasMeta =
     !!meta &&
-    [meta.preparation, meta.links, meta.flow, meta.evaluation, meta.reminders].some(
-      (part) => part && part.length > 0,
-    );
+    [
+      meta.preparation,
+      meta.links,
+      meta.flow,
+      meta.evaluation,
+      meta.reminders,
+      meta.safety,
+    ].some((part) => part && part.length > 0);
   const hasLegacy = !!legacyNotes && legacyNotes.length > 0;
   if (!hasMeta && !hasLegacy) return null;
 
@@ -49,6 +54,21 @@ export function ModeratorNotes({ meta, legacyNotes }: ModeratorNotesProps) {
         <NoteList title="PRŮBĚH" items={meta?.flow} ordered />
         <NoteList title="VYHODNOCENÍ" items={meta?.evaluation} />
         <NoteList title="PŘIPOMÍNKY" items={meta?.reminders} />
+        {meta?.safety && meta.safety.length > 0 && (
+          <div className="rounded-lg border border-danger/50 bg-danger/10 p-2.5">
+            <div className="mb-1 text-[10px] font-bold tracking-[0.2em] text-danger">
+              BEZPEČNOST
+            </div>
+            <ul className="space-y-1">
+              {meta.safety.map((item, i) => (
+                <li key={i} className="flex gap-2 text-sm text-ink">
+                  <span className="shrink-0 text-danger">!</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <NoteList title="DALŠÍ POZNÁMKY" items={legacyNotes} />
       </div>
     </section>

@@ -35,6 +35,8 @@ export interface ModeratorMeta {
   flow?: string[];
   evaluation?: string[];
   reminders?: string[];
+  /** Bezpečnostní pokyny — v host UI zvýrazněné. */
+  safety?: string[];
 }
 
 /**
@@ -115,7 +117,13 @@ export interface MinigameImage {
  * Deklarace speciální minihry. Komponenty podle ní delegují do
  * specializovaného UI místo obecného průběhu.
  */
-export type MinigameVariant = "google-maps";
+export type MinigameVariant =
+  /** 4 lokace, body 0 / +50 / +100 se připisují přímo u každé lokace. */
+  | "google-maps"
+  /** Vyhrává jeden tým, ostatní 0 (Kreslení, Vlaštovky). */
+  | "winner-takes-all"
+  /** Každý tým zvlášť: splněno / nesplněno (Pantomima). */
+  | "per-team-success";
 
 /** Jedna lokace v minihře „Tipni si — Google Mapy“. */
 export interface GuessLocation {
@@ -150,6 +158,11 @@ export interface Minigame {
    * Když chybí, platí globální `settings.minigamePlacementPoints`.
    */
   placementPointsOverride?: Record<number, number>;
+  /**
+   * Body pro varianty `winner-takes-all` (vítěz) a `per-team-success`
+   * (každý tým, který uspěl). Ostatní týmy dostanou 0.
+   */
+  awardPoints?: number;
   /** Lokace pro variantu `google-maps`. */
   locations?: GuessLocation[];
   description: string;
@@ -313,7 +326,8 @@ export interface MinigamePlacement {
 export interface MinigameResult {
   minigameId: string;
   round: number;
-  mode: "ranking" | "manual";
+  /** `direct` = body už byly připsané během minihry, výsledek se jen zaznamená. */
+  mode: "ranking" | "manual" | "direct";
   placements: MinigamePlacement[];
   /** Interní skóre speciální minihry (např. 0–12 bodů z Google Map) — pro kontrolu. */
   internalScores?: Record<string, number>;
@@ -324,17 +338,17 @@ export interface MinigameResult {
 
 export type GoogleMapsPhase = "intro" | "guessing" | "scoring" | "reveal" | "results";
 
-/** 0 = špatně, 1 = správná země, 3 = země i město. Hodnota 2 neexistuje. */
-export type LocationScore = 0 | 1 | 3;
+/** Body za jednu lokaci: 0 = špatně, 50 = správná země, 100 = země i město. */
+export type LocationScore = 0 | 50 | 100;
 
 export interface GoogleMapsState {
   minigameId: string;
   locationIndex: number;
   phase: GoogleMapsPhase;
-  /** scores[locationIndex][teamId] = 0 | 1 | 3 */
+  /** scores[locationIndex][teamId] = 0 | 50 | 100 */
   scores: Record<string, LocationScore>[];
-  /** Pořadí týmů potvrzené moderátorem (řeší i remízu). null = zatím nepotvrzeno. */
-  finalOrder: string[] | null;
+  /** Indexy lokací, jejichž body už byly připsány týmům. */
+  committed: number[];
 }
 
 /** Krátký vizuální feedback (SPRÁVNĚ +300 apod.) — řízený časem `at`. */

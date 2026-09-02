@@ -16,6 +16,10 @@ import { Modal } from "@/components/common/Modal";
 import { Scoreboard } from "@/components/common/Scoreboard";
 import { SmartImage } from "@/components/common/SmartImage";
 import { HostGoogleMaps } from "@/components/host/HostGoogleMaps";
+import {
+  HostPerTeamSuccess,
+  HostWinnerTakesAll,
+} from "@/components/host/HostMinigameVariants";
 import { ModeratorNotes } from "@/components/host/ModeratorNotes";
 import { TimerControls } from "@/components/host/TimerControls";
 import { MINIGAME_BY_ID } from "@/content/minigames";
@@ -212,18 +216,25 @@ export function HostMinigame() {
         )}
       </section>
 
-      <aside className="flex w-80 shrink-0 flex-col gap-3">
+      <aside className="flex w-80 shrink-0 flex-col gap-3 overflow-y-auto thin-scroll">
         <TimerControls />
 
-        <Button
-          variant="primary"
-          size="xl"
-          className="font-display tracking-wide"
-          onClick={() => setRankingOpen(true)}
-        >
-          <Trophy size={20} />
-          VYHODNOTIT MINIHRU
-        </Button>
+        {/* Scoring podle varianty minihry — jinak obecné pořadí 1.–4. */}
+        {mg.variant === "winner-takes-all" ? (
+          <HostWinnerTakesAll minigame={mg} />
+        ) : mg.variant === "per-team-success" ? (
+          <HostPerTeamSuccess minigame={mg} />
+        ) : (
+          <Button
+            variant="primary"
+            size="xl"
+            className="font-display tracking-wide"
+            onClick={() => setRankingOpen(true)}
+          >
+            <Trophy size={20} />
+            VYHODNOTIT MINIHRU
+          </Button>
+        )}
 
         <div className="mt-auto">
           <Scoreboard

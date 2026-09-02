@@ -58,7 +58,7 @@ function isGoogleMaps(x: unknown): x is GoogleMapsState {
   if (typeof x.locationIndex !== "number" || x.locationIndex < 0) return false;
   if (!GMAPS_PHASES.includes(x.phase as GoogleMapsPhase)) return false;
   if (!Array.isArray(x.scores) || !x.scores.every(isRecord)) return false;
-  if (x.finalOrder !== null && !Array.isArray(x.finalOrder)) return false;
+  if (!Array.isArray(x.committed)) return false;
   return true;
 }
 
