@@ -75,7 +75,7 @@ export function HostQuestion() {
       <section className="min-w-0 flex-1 overflow-y-auto thin-scroll rounded-2xl border border-line bg-surface p-6">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className="rounded-lg px-2.5 py-1 text-xs font-bold tracking-widest text-black"
+            className="rounded-lg px-2.5 py-1 text-xs font-bold tracking-widest text-on-accent"
             style={{ background: cat?.color }}
           >
             {cat?.label}
@@ -190,7 +190,7 @@ export function HostQuestion() {
                 href={primaryLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-semibold text-black transition hover:bg-accent-strong"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-semibold text-on-accent transition hover:bg-accent-strong"
                 title={primaryLink.note ?? primaryLink.label}
               >
                 <Volume2 size={18} />

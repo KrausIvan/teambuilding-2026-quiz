@@ -8,7 +8,7 @@ import type { GameState } from "@/lib/types";
 
 /**
  * Display (projektor) — read-only odběr stavu.
- * 1. okamžitě načte poslední stav z localStorage (pozdní připojení)
+ * 1. čeká na živý stav od hosta (žádný stale save z localStorage)
  * 2. poslouchá BroadcastChannel od hosta
  * 3. fallback: storage event při zápisu hosta do localStorage
  * 4. posílá heartbeat ping (host ukazuje „Display connected“)
@@ -18,11 +18,10 @@ export function useDisplayGame(): { state: GameState | null } {
   const hasLiveState = useRef(false);
 
   useEffect(() => {
-    // počáteční načtení uloženého stavu (async, ať nekaskádujeme render)
-    const initial = setTimeout(() => {
-      if (!hasLiveState.current) setState((s) => s ?? loadGame());
-    }, 0);
-
+    // Záměrně NEnačítáme stav z localStorage při startu: starý save z
+    // testování by na projektoru odhalil názvy týmů (a rozehranou hru)
+    // dřív, než moderátor cokoli spustí. Do příchodu živého stavu od
+    // hosta zůstává projekce na neutrální obrazovce.
     const ch = createSyncChannel((msg) => {
       if (msg.kind === "state") {
         hasLiveState.current = true;
@@ -47,7 +46,6 @@ export function useDisplayGame(): { state: GameState | null } {
     window.addEventListener("storage", onStorage);
 
     return () => {
-      clearTimeout(initial);
       clearInterval(ping);
       window.removeEventListener("storage", onStorage);
       ch.close();

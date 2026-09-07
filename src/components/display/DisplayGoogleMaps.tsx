@@ -25,7 +25,7 @@ function Intro({ view }: { view: PublicGoogleMapsView }) {
         </div>
         <h1
           className="mt-1 font-display text-[clamp(2.2rem,7vh,4.8rem)] leading-none text-accent animate-zoom-big"
-          style={{ textShadow: "0 0 40px rgba(245,181,63,0.4)" }}
+          style={{ textShadow: "0 0 40px rgba(252,79,0,0.4)" }}
         >
           {view.title}
         </h1>
@@ -89,7 +89,7 @@ function LocationScreen({ view }: { view: PublicGoogleMapsView }) {
             <div className="mt-1 flex flex-wrap items-baseline justify-center gap-x-5">
               <span
                 className="font-display text-[clamp(1.8rem,5.5vh,3.6rem)] leading-tight text-accent"
-                style={{ textShadow: "0 0 40px rgba(245,181,63,0.45)" }}
+                style={{ textShadow: "0 0 40px rgba(252,79,0,0.45)" }}
               >
                 {view.answerCity}
               </span>

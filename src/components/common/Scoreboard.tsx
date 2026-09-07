@@ -169,7 +169,7 @@ function TeamCard({
     >
       {current && (
         <span
-          className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-black"
+          className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-[0.2em] text-on-accent"
           style={{ background: team.color }}
         >
           NA TAHU
@@ -208,7 +208,7 @@ function TeamCard({
         {onScoreClick ? (
           <button
             onClick={() => onScoreClick(team.id)}
-            className="rounded-md px-1 -mx-1 transition hover:bg-white/5"
+            className="rounded-full px-1 -mx-1 transition hover:bg-white/5"
             title="Upravit skóre"
           >
             {scoreEl}

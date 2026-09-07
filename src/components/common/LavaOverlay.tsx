@@ -28,27 +28,27 @@ export function LavaOverlay({
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(1200px 800px at 50% 120%, rgba(255,90,31,0.5), transparent 60%), radial-gradient(900px 500px at 20% -10%, rgba(255,60,0,0.25), transparent 55%), #170502",
+            "radial-gradient(1200px 800px at 50% 120%, rgba(252,79,0,0.5), transparent 60%), radial-gradient(900px 500px at 20% -10%, rgba(252,79,0,0.25), transparent 55%), #130505",
         }}
       />
       <div
         className="absolute inset-x-0 bottom-0 h-1/2 animate-flicker"
         style={{
           background:
-            "radial-gradient(70% 120% at 50% 130%, rgba(255,120,40,0.55), transparent 70%)",
+            "radial-gradient(70% 120% at 50% 130%, rgba(255,139,50,0.55), transparent 70%)",
         }}
       />
 
       <div className="relative flex flex-col items-center gap-6 px-6 text-center">
         <div
-          className="font-display text-[clamp(2.6rem,9vw,7.5rem)] leading-none tracking-tight text-[#ffb08a] animate-zoom-big"
-          style={{ textShadow: "0 0 60px rgba(255,90,31,0.8)" }}
+          className="font-display text-[clamp(2.6rem,9vw,7.5rem)] leading-none tracking-tight text-[#ffd4a5] animate-zoom-big"
+          style={{ textShadow: "0 0 60px rgba(252,79,0,0.8)" }}
         >
           🌋 ZEM JE LÁVA!
         </div>
 
         {lava.stage === "intro" && (
-          <p className="text-[clamp(1.1rem,2.6vw,2rem)] font-semibold text-[#ffd9c4] animate-fade-in">
+          <p className="text-[clamp(1.1rem,2.6vw,2rem)] font-semibold text-[#fff6ec] animate-fade-in">
             Rychle! Nikdo nesmí zůstat na zemi!
           </p>
         )}
@@ -57,7 +57,7 @@ export function LavaOverlay({
           <div
             key={second}
             className="font-display tabular text-[clamp(6rem,26vh,15rem)] leading-none text-white animate-pop-in"
-            style={{ textShadow: "0 0 80px rgba(255,90,31,0.9)" }}
+            style={{ textShadow: "0 0 80px rgba(252,79,0,0.9)" }}
           >
             {second}
           </div>
@@ -67,11 +67,11 @@ export function LavaOverlay({
           <div className="animate-slide-up">
             <div
               className="font-display text-[clamp(2rem,6vw,4.5rem)] text-white"
-              style={{ textShadow: "0 0 50px rgba(255,90,31,0.8)" }}
+              style={{ textShadow: "0 0 50px rgba(252,79,0,0.8)" }}
             >
               KDO PROHRÁL?
             </div>
-            <p className="mt-3 text-[clamp(1rem,2.2vw,1.6rem)] text-[#ffd9c4]">
+            <p className="mt-3 text-[clamp(1rem,2.2vw,1.6rem)] text-[#fff6ec]">
               Kdo zůstal na zemi jako poslední, jde na střídačku.
             </p>
           </div>

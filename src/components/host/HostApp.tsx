@@ -118,7 +118,7 @@ function HostInner() {
           ) : (
             <button
               onClick={() => dispatch({ type: "CANCEL_LAVA" })}
-              className="mt-4 rounded-lg border border-white/30 px-4 py-2 text-sm text-white/70 transition hover:bg-white/10"
+              className="mt-4 rounded-full border border-white/30 px-4 py-2 text-sm text-white/70 transition hover:bg-white/10"
             >
               Zrušit event
             </button>

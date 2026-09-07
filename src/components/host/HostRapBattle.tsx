@@ -65,7 +65,7 @@ export function HostRapBattle({
               className={cn(
                 "rounded-md px-1.5 py-1 text-[10px] font-bold tracking-wider",
                 i === stepIndex
-                  ? "bg-accent text-black"
+                  ? "bg-accent text-on-accent"
                   : i < stepIndex
                     ? "text-success"
                     : "text-ink-dim",

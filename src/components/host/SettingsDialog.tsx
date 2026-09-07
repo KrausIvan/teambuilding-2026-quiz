@@ -78,7 +78,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
                 key={mode}
                 onClick={() => dispatch({ type: "SET_ORDER_MODE", mode })}
                 className={cn(
-                  "rounded-lg border px-3 py-1.5 text-sm font-semibold transition",
+                  "rounded-full border px-3 py-1.5 text-sm font-semibold transition",
                   s.turnOrderMode === mode
                     ? "border-accent bg-accent/15 text-accent"
                     : "border-line text-ink-dim hover:text-ink",
@@ -282,7 +282,7 @@ function TeamNameInput({ team }: { team: Team }) {
           }
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           aria-label={`Název týmu ${team.name}`}
-          className="w-full rounded-lg border border-transparent bg-transparent px-1.5 py-0.5 text-sm font-bold outline-none focus:border-line focus:bg-elevated"
+          className="w-full rounded-xl border border-transparent bg-transparent px-1.5 py-0.5 text-sm font-bold outline-none focus:border-line focus:bg-elevated"
         />
       </div>
       <input
@@ -297,7 +297,7 @@ function TeamNameInput({ team }: { team: Team }) {
         }
         placeholder="hráči (volitelné)"
         aria-label={`Hráči týmu ${team.name}`}
-        className="mt-1.5 w-full rounded-lg border border-line bg-elevated px-2 py-1 text-xs outline-none focus:border-accent/60"
+        className="mt-1.5 w-full rounded-xl border border-line bg-elevated px-2 py-1 text-xs outline-none focus:border-accent/60"
       />
     </div>
   );
@@ -322,7 +322,7 @@ function NumberField({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => onCommit(draft)}
         onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-        className="w-full rounded-lg border border-line bg-elevated px-2.5 py-1.5 text-sm tabular outline-none focus:border-accent/60"
+        className="w-full rounded-xl border border-line bg-elevated px-2.5 py-1.5 text-sm tabular outline-none focus:border-accent/60"
       />
     </label>
   );

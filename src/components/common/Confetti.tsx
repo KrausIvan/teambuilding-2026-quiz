@@ -42,7 +42,7 @@ export function Confetti({
     resize();
     window.addEventListener("resize", resize);
 
-    const palette = colors.length ? colors : ["#f5b53f", "#ffffff"];
+    const palette = colors.length ? colors : ["#fc4f00", "#ffffff"];
     const particles: Particle[] = [];
     const spawn = (n: number) => {
       for (let i = 0; i < n; i++) {

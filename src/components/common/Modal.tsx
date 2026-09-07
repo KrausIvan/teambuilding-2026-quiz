@@ -42,7 +42,7 @@ export function Modal({ open, onClose, title, children, wide, locked }: ModalPro
               <button
                 onClick={onClose}
                 aria-label="Zavřít"
-                className="rounded-lg p-1.5 text-ink-dim transition hover:bg-surface hover:text-ink"
+                className="rounded-full p-1.5 text-ink-dim transition hover:bg-surface hover:text-ink"
               >
                 <X size={18} />
               </button>

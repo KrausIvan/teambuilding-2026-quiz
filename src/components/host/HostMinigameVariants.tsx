@@ -110,7 +110,7 @@ export function HostPerTeamSuccess({ minigame }: { minigame: Minigame }) {
               <button
                 onClick={() => setResult((r) => ({ ...r, [team.id]: true }))}
                 className={cn(
-                  "flex items-center justify-center gap-1.5 rounded-lg border py-2 text-sm font-bold transition",
+                  "flex items-center justify-center gap-1.5 rounded-full border py-2 text-sm font-bold transition",
                   result[team.id] === true
                     ? "border-success bg-success/20 text-success"
                     : "border-line bg-elevated text-ink-dim hover:bg-white/10 hover:text-ink",
@@ -122,7 +122,7 @@ export function HostPerTeamSuccess({ minigame }: { minigame: Minigame }) {
               <button
                 onClick={() => setResult((r) => ({ ...r, [team.id]: false }))}
                 className={cn(
-                  "flex items-center justify-center gap-1.5 rounded-lg border py-2 text-sm font-bold transition",
+                  "flex items-center justify-center gap-1.5 rounded-full border py-2 text-sm font-bold transition",
                   result[team.id] === false
                     ? "border-danger bg-danger/20 text-danger"
                     : "border-line bg-elevated text-ink-dim hover:bg-white/10 hover:text-ink",

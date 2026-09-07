@@ -54,7 +54,7 @@ export function LavaResolvePanel() {
                 key={p.id}
                 onClick={() => setPlayerId(playerId === p.id ? null : p.id)}
                 className={cn(
-                  "rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition",
+                  "rounded-full border px-2.5 py-1.5 text-xs font-semibold transition",
                   playerId === p.id
                     ? "border-white bg-white/25 text-white"
                     : "border-white/25 bg-white/5 text-white/70 hover:bg-white/15",

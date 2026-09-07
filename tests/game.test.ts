@@ -1,15 +1,21 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { QUESTIONS, QUESTION_BY_ID } from "@/content/game";
+import { CATEGORIES, QUESTIONS, QUESTION_BY_ID } from "@/content/game";
 import { MINIGAMES, MINIGAME_BY_ID, MINIGAME_BY_ROUND } from "@/content/minigames";
-import { DEFAULT_SETTINGS, PREGAME_CONTENT } from "@/content/config";
+import {
+  DEFAULT_SETTINGS,
+  DEFAULT_TEAMS,
+  FINAL_CONSEQUENCES,
+  PREGAME_CONTENT,
+} from "@/content/config";
 import { exportGameJson, importGameJson, validateState } from "@/lib/persistence";
 import { createInitialState, gameReducer, type GameAction } from "@/lib/reducer";
 import {
   activeBenches,
   activeEffects,
   endedEffects,
+  getFinalConsequences,
   getPublicGoogleMaps,
   getPublicMinigame,
   getPublicQuestion,
@@ -1189,9 +1195,14 @@ describe("finální minihra Egg Drop", () => {
 });
 
 describe("readiness přehled", () => {
-  it("pokrývá 20 polí + 5 miniher + lava audio", () => {
+  it("pokrývá 20 polí + 5 miniher + pre-game + odměny + lava audio", () => {
     const items = buildReadiness();
-    expect(items.length).toBe(26);
+    expect(items.length).toBe(28);
+    const byId = Object.fromEntries(items.map((i) => [i.id, i]));
+    // pre-game je obsahově hotový, fyzické samolepky řeší checklist
+    expect(byId["pregame-najdi-tym"].status).toBe("ready");
+    // odměny pro vítěze čekají na fyzickou výrobu — nesmí to blokovat hru
+    expect(byId["final-rewards"].status).toBe("physical");
   });
 
   it("statusy odpovídají skutečnému stavu repository", () => {
@@ -1470,23 +1481,180 @@ describe("nové scoring varianty miniher", () => {
 });
 
 describe("pre-game utajení", () => {
-  it("veřejný text neprozradí roční období", () => {
-    const publicText = JSON.stringify([
+  /** Vše, co jde na projektor před revealem týmů. */
+  const publicText = () =>
+    JSON.stringify([
       PREGAME_CONTENT.title,
       PREGAME_CONTENT.intro,
+      PREGAME_CONTENT.headline,
       PREGAME_CONTENT.forbidden,
       PREGAME_CONTENT.allowed,
       PREGAME_CONTENT.outro,
     ]).toLowerCase();
-    for (const secret of ["roční období", "jaro", "léto", "podzim", "zima", "season"]) {
-      expect(publicText, `veřejný text prozrazuje „${secret}“`).not.toContain(secret);
+
+  it("veřejný text neprozradí archetypy ani jejich názvy", () => {
+    const text = publicText();
+    for (const secret of ["vládci", "kouzelníci", "pečovatelé", "jedni z nás", "archetyp"]) {
+      expect(text, secret).not.toContain(secret);
     }
   });
 
-  it("host má řešení k dispozici", () => {
+  it("veřejný text drží nová pravidla: nemluvit, obrázky ukazovat lze", () => {
+    expect(PREGAME_CONTENT.headline).toBe("NESMÍTE MLUVIT");
+    expect(publicText()).toContain("mluvit");
+    // staré pravidlo „nesmíte ukázat kartičku“ už neplatí
+    expect(JSON.stringify(PREGAME_CONTENT.forbidden)).not.toContain("ukázat");
+    expect(JSON.stringify(PREGAME_CONTENT.allowed)).toContain("ukazovat svůj obrázek");
+  });
+
+  it("host má řešení i postup k dispozici", () => {
     const secret = JSON.stringify(PREGAME_CONTENT.hostSecret).toLowerCase();
-    expect(secret).toContain("roční období");
-    expect(secret).toContain("jaro");
+    expect(secret).toContain("archetyp");
+    for (const team of ["vládci", "kouzelníci", "pečovatelé", "jedni z nás"]) {
+      expect(secret).toContain(team);
+    }
+  });
+
+  it("výchozí týmy jsou čtyři archetypy", () => {
+    const expected = ["VLÁDCI", "KOUZELNÍCI", "PEČOVATELÉ", "JEDNI Z NÁS"];
+    expect(DEFAULT_TEAMS.map((t) => t.name)).toEqual(expected);
+    expect(createInitialState().teams.map((t) => t.name)).toEqual(expected);
+  });
+});
+
+describe("obsah HLEDEJ", () => {
+  const hledej = () => QUESTIONS.filter((q) => q.categoryId === "hledej");
+
+  it("obsahuje přesně 4 finální úkoly se správnými časy", () => {
+    const items = hledej();
+    expect(items.map((q) => q.id)).toEqual([
+      "hledej-100",
+      "hledej-200",
+      "hledej-300",
+      "hledej-400",
+    ]);
+    expect(items.map((q) => q.points)).toEqual([100, 200, 300, 400]);
+    expect(items.every((q) => q.type === "search")).toBe(true);
+    expect(items.every((q) => q.mock !== true)).toBe(true);
+    // časy dle zadání: 45 / 60 / 90 / 90
+    expect(items.map((q) => q.timeLimit)).toEqual([45, 60, 90, 90]);
+  });
+
+  it("má správná zadání", () => {
+    expect(QUESTION_BY_ID["hledej-100"].prompt).toBe("Přineste něco žlutého.");
+    expect(QUESTION_BY_ID["hledej-200"].prompt).toBe(
+      "Přineste každý věc, která má tvar obdélníku.",
+    );
+    expect(QUESTION_BY_ID["hledej-300"].prompt).toBe(
+      "Přineste každý jiný přírodní předmět, který spadl ze stromu.",
+    );
+    expect(QUESTION_BY_ID["hledej-400"].prompt).toBe(
+      "Přineste každý věc, která se dá roztáhnout nebo zmáčknout.",
+    );
+  });
+
+  it("používá standardní +plná / −poloviční bodování", () => {
+    for (const q of hledej()) {
+      const ok = playQuestion(startedGame(), q.id, "correct");
+      expect(ok.teams[0].score, `${q.id} splněno`).toBe(q.points);
+      const bad = playQuestion(startedGame(), q.id, "wrong");
+      expect(bad.teams[0].score, `${q.id} nesplněno`).toBe(-q.points / 2);
+      // undo vrátí celý krok
+      const undone = gameReducer(bad, { type: "UNDO" });
+      expect(undone.teams[0].score).toBe(0);
+      expect(undone.usedQuestionIds).not.toContain(q.id);
+    }
+  });
+
+  it("host má u každého úkolu vyhodnocení a bezpečnost, hráči jen krátká pravidla", () => {
+    for (const q of hledej()) {
+      expect(q.moderator?.evaluation?.length, q.id).toBeGreaterThan(0);
+      expect(q.moderator?.safety?.length, q.id).toBeGreaterThan(0);
+      expect(q.moderator?.flow?.length, q.id).toBeGreaterThan(0);
+    }
+    // u 200/300/400 musí host dostat připomínku kontrolovat každého člena
+    for (const id of ["hledej-200", "hledej-300", "hledej-400"]) {
+      expect(JSON.stringify(QUESTION_BY_ID[id].moderator?.reminders)).toContain("KAŽDÉHO");
+    }
+    // u 300 je zákaz trhání i ve veřejných pravidlech
+    expect(JSON.stringify(QUESTION_BY_ID["hledej-300"].instructions)).toContain(
+      "Nic netrhejte",
+    );
+  });
+
+  it("nápovědné příklady u 300 zůstávají host-only", () => {
+    const q = QUESTION_BY_ID["hledej-300"];
+    expect(JSON.stringify(q.moderator?.evaluation)).toContain("šiška");
+    // hráči je vidět nesmí
+    expect(JSON.stringify(q.instructions)).not.toContain("šiška");
+    const s = run(startedGame(), { type: "SELECT_QUESTION", questionId: q.id });
+    const view = JSON.stringify(getPublicQuestion(s));
+    expect(view).not.toContain("šiška");
+    expect(view).not.toContain("kůry");
+  });
+});
+
+describe("post-game odměny a následky", () => {
+  /** Nastaví jednoznačné skóre a skočí do finále. */
+  function finishedWith(scores: number[]): GameState {
+    let s = startedGame();
+    s.teams.forEach((t, i) => {
+      s = run(s, { type: "MANUAL_SCORE", teamId: t.id, setTo: scores[i] });
+    });
+    return run(s, { type: "DEBUG_FINISH_GAME" });
+  }
+
+  it("vyhlásí privilegium 1. místa a servis posledního místa", () => {
+    const s = finishedWith([100, 400, 200, 300]);
+    const c = getFinalConsequences(s);
+    expect(c.available).toBe(true);
+    expect(c.winner?.score).toBe(400);
+    expect(c.last?.score).toBe(100);
+    expect(c.lastRank).toBe(4);
+  });
+
+  it("2. a 3. místo nemají žádný následek", () => {
+    const s = finishedWith([100, 400, 200, 300]);
+    const c = getFinalConsequences(s);
+    const middle = getStandings(s).filter((x) => x.rank === 2 || x.rank === 3);
+    expect(middle.length).toBe(2);
+    for (const m of middle) {
+      expect(m.team.id).not.toBe(c.winner?.id);
+      expect(m.team.id).not.toBe(c.last?.id);
+    }
+  });
+
+  it("při remíze na 1. místě se následky nevyhlásí", () => {
+    const c = getFinalConsequences(finishedWith([400, 400, 200, 100]));
+    expect(c.available).toBe(false);
+    expect(c.winner).toBeNull();
+    expect(c.last).toBeNull();
+    expect(c.blockedReason).toContain("1. místě");
+  });
+
+  it("při remíze na posledním místě se následky nevyhlásí", () => {
+    const c = getFinalConsequences(finishedWith([400, 300, 100, 100]));
+    expect(c.available).toBe(false);
+    expect(c.blockedReason).toContain("posledním místě");
+  });
+
+  it("následky NEMĚNÍ skóre ani nezapisují do historie", () => {
+    const s = finishedWith([100, 400, 200, 300]);
+    const before = s.teams.map((t) => t.score);
+    const logBefore = s.log.length;
+    // opakované čtení selektoru je čistá funkce nad stavem
+    getFinalConsequences(s);
+    getFinalConsequences(s);
+    expect(s.teams.map((t) => t.score)).toEqual(before);
+    expect(s.log.length).toBe(logBefore);
+    expect(JSON.stringify(s.log)).not.toContain("uklízet");
+  });
+
+  it("texty odměn jsou definované v obsahu", () => {
+    expect(FINAL_CONSEQUENCES.winner.text).toContain("nemusíte nic uklízet");
+    expect(FINAL_CONSEQUENCES.last.text.toLowerCase()).toContain("drink");
+    expect(FINAL_CONSEQUENCES.neutral).toContain("2. a 3.");
+    expect(FINAL_CONSEQUENCES.hostReminders.length).toBeGreaterThan(0);
   });
 });
 
@@ -1504,5 +1672,97 @@ describe("standings", () => {
     expect(standings[0].rank).toBe(1);
     expect(standings[1].rank).toBe(1);
     expect(standings[2].rank).toBe(3);
+  });
+});
+
+describe("brand SMWORKS", () => {
+  /* Paleta brandbooku SMWORKS 3.0 — základní barvy + odstupňování
+     oranžové. Nic mimo tento seznam nesmí být barvou týmu ani kategorie. */
+  const BRAND_PALETTE = [
+    "#fc4f00", // SMWORKS ORANGE (Pantone 172 C)
+    "#131313", // SMWORKS BLACK
+    "#ffffff", // WHITE
+    "#1a1a1a", // BLACK II
+    "#2d2d2d", // DARK GREY
+    "#eaeae8", // LIGHT GREY
+    "#000000", // BLACK
+    "#ff8b32", // oranžová rampa 400
+    "#ffd4a5", // oranžová rampa 200
+    "#fff6ec", // oranžová rampa 50
+    "#ffc842", // efektová žlutá
+  ];
+
+  it("barvy týmů i kategorií jsou z brandové palety", () => {
+    for (const t of DEFAULT_TEAMS) {
+      expect(BRAND_PALETTE, `tým ${t.name}`).toContain(t.color.toLowerCase());
+    }
+    for (const c of CATEGORIES) {
+      expect(BRAND_PALETTE, `kategorie ${c.label}`).toContain(c.color.toLowerCase());
+    }
+  });
+
+  it("barvy týmů jsou navzájem odlišné", () => {
+    const colors = DEFAULT_TEAMS.map((t) => t.color.toLowerCase());
+    expect(new Set(colors).size).toBe(colors.length);
+  });
+
+  it("design tokeny drží brandovou paletu", () => {
+    const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
+    expect(css).toContain("--brand-orange: #fc4f00");
+    expect(css).toContain("--brand-black: #131313");
+    expect(css).toContain("--brand-light-gray: #eaeae8");
+    // Zaoblené rohy jsou povinné — vnitřní 12 px, vnější 22 px.
+    expect(css).toContain("--r-inner: 12px");
+    expect(css).toContain("--r-outer: 18px");
+  });
+
+  it("používá licencovaná brandová písma", () => {
+    // Staff Wide Bold: webová licence R-Typography dovoluje jen dodané
+    // woff/woff2 — .otf ani konverze do jiného formátu se nesmí nasadit.
+    const fonts = path.join(process.cwd(), "src/fonts");
+    expect(existsSync(path.join(fonts, "StaffWide-Bold.woff2"))).toBe(true);
+    expect(existsSync(path.join(fonts, "StaffWide-WebLicense.txt"))).toBe(true);
+    expect(existsSync(path.join(fonts, "ZalandoSans.ttf"))).toBe(true);
+    expect(existsSync(path.join(fonts, "ZalandoSans-OFL.txt"))).toBe(true);
+    for (const banned of ["StaffWide-Bold.otf", "StaffWide-Bold.ttf"]) {
+      expect(existsSync(path.join(fonts, banned)), banned).toBe(false);
+    }
+
+    const layout = readFileSync(path.join(process.cwd(), "src/app/layout.tsx"), "utf8");
+    expect(layout).toContain("StaffWide-Bold.woff2");
+    expect(layout).toContain("--font-staff-wide");
+    expect(layout).toContain("--font-zalando-sans");
+
+    const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
+    expect(css).toContain("--font-display: var(--font-staff-wide)");
+    expect(css).toContain("--font-sans: var(--font-zalando-sans)");
+  });
+
+  it("slovní značka používá oficiální data z logomanuálu", () => {
+    // Stažené z brand.smworks.cz → logos-all.zip. Logo nikdy nepřekreslujeme
+    // ani nesázíme z písma.
+    for (const f of [
+      "public/images/brand/logo--white.svg",
+      "public/images/brand/logo--black.svg",
+      "public/images/brand/symbol.svg",
+      "src/app/icon.svg",
+    ]) {
+      expect(existsSync(path.join(process.cwd(), f)), f).toBe(true);
+    }
+    const official = readFileSync(
+      path.join(process.cwd(), "public/images/brand/logo--white.svg"),
+      "utf8",
+    );
+    // Oficiální data musí zůstat nedotčená — plné plátno i původní barvy.
+    expect(official).toContain('viewBox="0 0 1920.12 496.87"');
+    expect(official).toContain("#fc4f00");
+
+    const cmp = readFileSync(
+      path.join(process.cwd(), "src/components/common/BrandLogo.tsx"),
+      "utf8",
+    );
+    expect(cmp).toContain("#FC4F00");
+    // písmo dědí barvu textu, aby logo fungovalo na světlém i tmavém podkladu
+    expect(cmp).toContain("currentColor");
   });
 });

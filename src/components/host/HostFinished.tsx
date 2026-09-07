@@ -3,10 +3,15 @@
 import { ChevronRight, Download, RotateCcw, Trophy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/common/Button";
+import { FINAL_CONSEQUENCES } from "@/content/config";
 import { sound } from "@/lib/audio";
 import { useHost } from "@/lib/host-context";
 import { clearSave, exportGameJson } from "@/lib/persistence";
-import { getPodiumReveal, getStandings } from "@/lib/selectors";
+import {
+  getFinalConsequences,
+  getPodiumReveal,
+  getStandings,
+} from "@/lib/selectors";
 import { cn, formatScore } from "@/lib/util";
 
 /* ============================================================
@@ -17,6 +22,7 @@ export function HostFinished() {
   const { state, dispatch } = useHost();
   const standings = getStandings(state);
   const podium = getPodiumReveal(state);
+  const consequences = getFinalConsequences(state);
   const [confirmNew, setConfirmNew] = useState(false);
 
   // fanfára ve chvíli odhalení vítěze
@@ -88,6 +94,47 @@ export function HostFinished() {
             skóre (kliknutím na skóre na boardu) a vraťte se sem přes Undo.
           </p>
         )}
+
+        {/* Fyzické odměny a tresty — body nijak nemění. */}
+        <div className="mt-5 rounded-xl border border-line bg-elevated p-4">
+          <h2 className="text-[10px] font-bold tracking-[0.25em] text-accent">
+            {FINAL_CONSEQUENCES.title}
+          </h2>
+          {consequences.available && consequences.winner && consequences.last ? (
+            <>
+              <div className="mt-2 space-y-1.5 text-sm">
+                <p>
+                  <b className="text-accent">
+                    {FINAL_CONSEQUENCES.winner.label} · {consequences.winner.name}
+                  </b>{" "}
+                  — {FINAL_CONSEQUENCES.winner.text}
+                </p>
+                <p className="text-xs text-ink-dim">{FINAL_CONSEQUENCES.winner.note}</p>
+                <p>
+                  <b className="text-danger">
+                    {consequences.lastRank}. místo · {consequences.last.name}
+                  </b>{" "}
+                  — {FINAL_CONSEQUENCES.last.text}
+                </p>
+                <p className="text-xs text-ink-dim">{FINAL_CONSEQUENCES.last.note}</p>
+                <p className="text-xs text-ink-dim">{FINAL_CONSEQUENCES.neutral}</p>
+              </div>
+              <ul className="mt-3 space-y-1 border-t border-line pt-2">
+                {FINAL_CONSEQUENCES.hostReminders.map((r) => (
+                  <li key={r} className="flex gap-2 text-xs text-ink-dim">
+                    <span className="shrink-0 text-warning">!</span>
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-warning">
+              {consequences.blockedReason ??
+                "Pořadí zatím není jednoznačné — následky se nevyhlašují."}
+            </p>
+          )}
+        </div>
       </section>
 
       <aside className="flex flex-col gap-3">

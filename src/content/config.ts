@@ -42,47 +42,52 @@ export interface TeamPreset {
   icon: string;
 }
 
-/** Výchozí čtyři týmy — roční období. Názvy lze změnit v setupu i v nastavení. */
+/** Výchozí čtyři týmy — archetypy. Názvy lze změnit v setupu i v nastavení. */
 export const DEFAULT_TEAMS: TeamPreset[] = [
-  { id: "jaro", name: "Tým Jaro", color: "#53d769", icon: "🌸" },
-  { id: "leto", name: "Tým Léto", color: "#f8c630", icon: "☀️" },
-  { id: "podzim", name: "Tým Podzim", color: "#f2793c", icon: "🍂" },
-  { id: "zima", name: "Tým Zima", color: "#48b7e8", icon: "❄️" },
+  { id: "vladci", name: "VLÁDCI", color: "#fc4f00", icon: "👑" },
+  { id: "kouzelnici", name: "KOUZELNÍCI", color: "#ffc842", icon: "🪄" },
+  { id: "pecovatele", name: "PEČOVATELÉ", color: "#ff8b32", icon: "🤲" },
+  { id: "jedni-z-nas", name: "JEDNI Z NÁS", color: "#eaeae8", icon: "🙌" },
 ];
 
 /**
  * Text pre-game aktivity „Najdi si svůj tým“.
- * POZOR: veřejná část NESMÍ prozradit, že řešením jsou roční období —
- * hráči na společný koncept musí přijít sami. Řešení je v `hostSecret`
- * a nikdy se nedostane na projektor.
+ * POZOR: veřejná část NESMÍ prozradit archetypy ani jejich názvy —
+ * hráči musí na společný vizuální princip přijít sami. Řešení i postup
+ * jsou v `hostSecret` a nikdy se nedostanou na projektor.
  */
 export const PREGAME_CONTENT = {
   title: "NAJDI SI SVŮJ TÝM",
   intro: [
-    "Každý z vás dostal jednu kartičku.",
-    "Najděte ostatní lidi, kteří podle vás patří do stejné skupiny.",
+    "Každý z vás dostal jeden obrázek.",
+    "Najděte ostatní lidi, jejichž obrázky podle vás patří do stejné skupiny.",
   ],
+  /** Hlavní pravidlo — na projekci zvýrazněné. */
+  headline: "NESMÍTE MLUVIT",
   forbiddenTitle: "NESMÍTE",
   forbidden: [
-    "ukázat svou kartičku",
-    "přečíst obsah kartičky",
-    "říct přímo slovo, které na ní máte",
+    "mluvit",
+    "psát si zprávy na telefonu",
+    "vysvětlovat svůj obrázek slovy",
   ],
   allowedTitle: "MŮŽETE",
   allowed: [
+    "ukazovat svůj obrázek",
+    "prohlížet si obrázky ostatních",
     "gestikulovat",
-    "dělat pantomimu",
-    "vydávat zvuky",
-    "kreativně naznačovat",
   ],
-  outro: "Až si myslíte, že jste našli svůj tým, sedněte si společně.",
+  outro: "Až si myslíte, že jste našli svůj tým, postavte se společně.",
   /** HOST-ONLY — řešení aktivity. Nikdy nezobrazovat na projektoru. */
   hostSecret: [
-    "ŘEŠENÍ: kartičky jsou čtyři roční období — jaro, léto, podzim, zima.",
-    "Každé období = jeden tým, na kartičce je slovo z daného období.",
-    "Hráči to nesmí vědět dopředu — musí na společný koncept přijít sami.",
-    "Neříkej slovo „roční období“, dokud týmy nesedí pohromadě.",
-    "Až se najdou, klikni ZOBRAZIT TÝMY — teprve tím se koncept odhalí.",
+    "ŘEŠENÍ: obrázky patří ke čtyřem archetypům — VLÁDCI, KOUZELNÍCI, PEČOVATELÉ, JEDNI Z NÁS.",
+    "Každý archetyp = jeden tým. Hráči názvy nesmí znát dopředu.",
+    "1. Před hrou rozdej každému jednu samolepku / kartičku.",
+    "2. Neříkej, že existují archetypy, ani názvy skupin.",
+    "3. Řekni jen: bez mluvení najděte lidi, jejichž obrázky patří dohromady.",
+    "4. Nech je experimentovat a přesouvat se — obrázky si ukazovat SMÍ.",
+    "5. Pomoz jen když se aktivita úplně zasekne.",
+    "6. Až vzniknou 4 skupiny, zkontroluj jejich správnost.",
+    "7. Teprve potom klikni ZOBRAZIT TÝMY — tím se archetypy odhalí.",
   ],
 };
 
@@ -102,8 +107,26 @@ export const PRE_EVENT_ITEMS: { group: string; items: string[] }[] = [
     ],
   },
   {
-    group: "PRE-GAME",
-    items: ["Připravené fyzické kartičky pro aktivitu Najdi si svůj tým"],
+    group: "PRE-GAME — NAJDI SI SVŮJ TÝM",
+    items: [
+      "Vytisknout samolepky / kartičky s obrázky",
+      "Vystřihnout je",
+      "Rozdělit je do 4 archetypových skupin",
+      "Před akcí zkontrolovat skutečný počet účastníků",
+      "Případně upravit počet samolepek v jednotlivých skupinách",
+      "Při rozdávání zamíchat pořadí",
+    ],
+  },
+  {
+    group: "VÝHRA / FINÁLNÍ POŘADÍ",
+    items: [
+      "Vyrobit / vytisknout nápisy pro vítězný tým",
+      "Text: „Vyhrál/a jsem RISKUJ, nemusím nic uklízet!“",
+      "Kolíčky / špendlíky / jiný způsob připnutí",
+      "Dost kusů pro všechny členy jednoho týmu (max velikost týmu)",
+      "Po vyhlášení rozdat vítězům badge",
+      "Připomenout poslednímu týmu drobný VIP servis vítězům",
+    ],
   },
   {
     group: "KRESLENÍ",
@@ -159,6 +182,31 @@ export const PRE_EVENT_ITEMS: { group: string; items: string[] }[] = [
     ],
   },
 ];
+
+/**
+ * Odměny a následky podle celkového pořadí — čistě fyzické, po hře.
+ * NEMĚNÍ skóre; zobrazují se až když je finální pořadí jednoznačné.
+ */
+export const FINAL_CONSEQUENCES = {
+  title: "ODMĚNY & NÁSLEDKY",
+  winner: {
+    label: "🏆 VÍTĚZOVÉ",
+    text: "Po celý zbytek teambuildingu nemusíte nic uklízet.",
+    note: "Dobrovolné privilegium — kdo uklízet chce, může. Nikdo to po nich nesmí chtít.",
+  },
+  last: {
+    label: "DNEŠNÍ VIP SERVIS",
+    text: "Vítězům doneste drink, uděláte kafe a pomůžete s drobnostmi.",
+    note: "Vtipná drobnost — žádné ponižování, úklid ani výdaje.",
+  },
+  neutral: "2. a 3. místo — bez následků.",
+  /** HOST-ONLY připomínky k vyhlášení. */
+  hostReminders: [
+    "Po vyhlášení rozdej vítězům badge / kolíčky („Vyhrál/a jsem RISKUJ, nemusím nic uklízet!“).",
+    "Připomeň poslednímu týmu drobný VIP servis vítězům po zbytek teambuildingu.",
+    "Následky nejsou body — do skóre se nijak nepromítají.",
+  ],
+};
 
 /** Cesty k vlastním audio souborům (pokud neexistují, hraje se syntetický fallback). */
 export const AUDIO_PATHS = {

@@ -45,7 +45,7 @@ export function AudioVisual({
         )}
         style={
           playing
-            ? { boxShadow: "0 0 60px rgba(56,207,224,0.35), inset 0 0 30px rgba(56,207,224,0.12)" }
+            ? { boxShadow: "0 0 60px rgba(255,212,165,0.35), inset 0 0 30px rgba(255,212,165,0.12)" }
             : undefined
         }
       >
@@ -54,7 +54,7 @@ export function AudioVisual({
             {[0, 1, 2, 3, 4].map((i) => (
               <span
                 key={i}
-                className="w-2 origin-bottom rounded-full bg-[#38cfe0] animate-eq"
+                className="w-2 origin-bottom rounded-full bg-[#ffd4a5] animate-eq"
                 style={{ height: "100%", animationDelay: `${i * 0.13}s` }}
               />
             ))}
@@ -67,7 +67,7 @@ export function AudioVisual({
       <div className={cn("w-full max-w-md", big ? "" : "max-w-xs")}>
         <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-[#38cfe0] transition-[width] duration-150"
+            className="h-full rounded-full bg-[#ffd4a5] transition-[width] duration-150"
             style={{ width: `${progress * 100}%` }}
           />
         </div>

@@ -115,7 +115,7 @@ export function HostMinigame() {
     <div className="flex h-full gap-4 p-4">
       <section className="min-w-0 flex-1 overflow-y-auto thin-scroll rounded-2xl border border-line bg-surface p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold tracking-widest text-black">
+          <span className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold tracking-widest text-on-accent">
             MINIHRA {state.currentRound}
           </span>
           <span className="font-display text-2xl">{mg.title}</span>
@@ -165,7 +165,7 @@ export function HostMinigame() {
                       dispatch({ type: "MINIGAME_IMAGE", index: state.minigameImageIndex - 1 })
                     }
                     disabled={state.minigameImageIndex === 0}
-                    className="rounded-lg border border-line p-1.5 hover:bg-white/10 disabled:opacity-30"
+                    className="rounded-full border border-line p-1.5 hover:bg-white/10 disabled:opacity-30"
                     aria-label="Předchozí záběr"
                   >
                     <ChevronLeft size={14} />
@@ -176,7 +176,7 @@ export function HostMinigame() {
                       dispatch({ type: "MINIGAME_IMAGE", index: state.minigameImageIndex + 1 })
                     }
                     disabled={state.minigameImageIndex >= publicImages.length - 1}
-                    className="rounded-lg border border-line p-1.5 hover:bg-white/10 disabled:opacity-30"
+                    className="rounded-full border border-line p-1.5 hover:bg-white/10 disabled:opacity-30"
                     aria-label="Další záběr"
                   >
                     <ChevronRight size={14} />
@@ -369,7 +369,7 @@ function RankingModal({ open, onClose }: { open: boolean; onClose: () => void })
                   setPoints((p) => ({ ...p, [team.id]: e.target.value }))
                 }
                 aria-label={`Body pro ${team.name}`}
-                className="w-24 rounded-lg border border-line bg-elevated px-2.5 py-1.5 text-right font-bold tabular outline-none focus:border-accent/60"
+                className="w-24 rounded-xl border border-line bg-elevated px-2.5 py-1.5 text-right font-bold tabular outline-none focus:border-accent/60"
               />
             </li>
           ))}

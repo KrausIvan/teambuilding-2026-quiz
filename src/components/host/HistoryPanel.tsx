@@ -33,7 +33,7 @@ export function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => 
         <button
           onClick={onClose}
           aria-label="Zavřít historii"
-          className="rounded-lg p-1.5 text-ink-dim hover:bg-white/10 hover:text-ink"
+          className="rounded-full p-1.5 text-ink-dim hover:bg-white/10 hover:text-ink"
         >
           <X size={16} />
         </button>

@@ -40,7 +40,7 @@ export function HostGoogleMaps() {
       {/* ===== Obsah ===== */}
       <section className="min-w-0 flex-1 overflow-y-auto thin-scroll rounded-2xl border border-line bg-surface p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold tracking-widest text-black">
+          <span className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold tracking-widest text-on-accent">
             MINIHRA {state.currentRound}
           </span>
           <span className="font-display text-2xl">{minigame.title}</span>
@@ -234,7 +234,7 @@ function ScorePanel() {
                       })
                     }
                     className={cn(
-                      "rounded-lg border py-2 font-display text-base transition disabled:opacity-60",
+                      "rounded-full border py-2 font-display text-base transition disabled:opacity-60",
                       selected
                         ? opt.value === 0
                           ? "border-danger bg-danger/20 text-danger"

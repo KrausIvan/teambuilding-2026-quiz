@@ -29,7 +29,7 @@ export function DisplayMinigame({ state }: { state: GameState }) {
           </div>
           <div
             className="font-display text-[clamp(2rem,6vh,4.2rem)] leading-tight text-accent"
-            style={{ textShadow: "0 0 34px rgba(245,181,63,0.4)" }}
+            style={{ textShadow: "0 0 34px rgba(252,79,0,0.4)" }}
           >
             {mg.title}
           </div>

@@ -86,7 +86,7 @@ export function DebugPanel() {
       ) : (
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1 rounded-lg border border-line bg-elevated/80 px-2 py-1 text-ink-dim opacity-50 transition hover:opacity-100"
+          className="flex items-center gap-1 rounded-full border border-line bg-elevated/80 px-2 py-1 text-ink-dim opacity-50 transition hover:opacity-100"
         >
           <Bug size={12} />
           debug

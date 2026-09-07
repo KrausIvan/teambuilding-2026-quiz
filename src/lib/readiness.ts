@@ -16,6 +16,8 @@ export type ReadinessStatus =
   | "pending-ivan"
   | "pending-lea"
   | "mock"
+  /** Obsah je hotový, čeká jen fyzická výroba (samolepky, badge). */
+  | "physical"
   | "missing-asset";
 
 export interface ReadinessItem {
@@ -101,6 +103,24 @@ export function buildReadiness(): ReadinessItem[] {
   }
 
   items.push({
+    id: "pregame-najdi-tym",
+    label: "Pre-game — Najdi si svůj tým",
+    owner: "IVAN",
+    status: "ready",
+    detail: "Instrukce i názvy týmů hotové. Samolepky jsou fyzický asset — viz checklist.",
+    localAssets: [],
+  });
+
+  items.push({
+    id: "final-rewards",
+    label: "Odměny pro vítěze — badge / kolíčky",
+    owner: "IVAN",
+    status: "physical",
+    detail: "Vyrobit nápisy „Vyhrál/a jsem RISKUJ, nemusím nic uklízet!“ + kolíčky.",
+    localAssets: [],
+  });
+
+  items.push({
     id: "event-lava-audio",
     label: "Zem je láva — vlastní znělka",
     owner: "IVAN",
@@ -175,5 +195,6 @@ export const READINESS_STATUS_META: Record<
   "pending-ivan": { label: "PENDING IVAN", tone: "warning" },
   "pending-lea": { label: "ČEKÁ NA LEU", tone: "warning" },
   mock: { label: "MOCK", tone: "dim" },
+  physical: { label: "FYZICKÁ PŘÍPRAVA", tone: "dim" },
   "missing-asset": { label: "CHYBÍ SOUBOR", tone: "danger" },
 };

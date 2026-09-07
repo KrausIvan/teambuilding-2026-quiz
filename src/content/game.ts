@@ -12,31 +12,31 @@ export const CATEGORIES: Category[] = [
   {
     id: "znacky",
     label: "ZNAČKY",
-    color: "#f5b53f",
+    color: "#fc4f00",
     tagline: "Poznej značku podle detailu",
   },
   {
     id: "wtf",
     label: "WTF ZNALOSTI",
-    color: "#a78bfa",
+    color: "#ff8b32",
     tagline: "Fakta, která nedávají smysl",
   },
   {
     id: "znelky",
     label: "ZNĚLKY",
-    color: "#38cfe0",
+    color: "#ffc842",
     tagline: "Poznej zvuk",
   },
   {
     id: "traparny",
     label: "TRAPÁRNY",
-    color: "#f4728c",
+    color: "#ffd4a5",
     tagline: "Splň (trapný) úkol",
   },
   {
     id: "hledej",
     label: "HLEDEJ",
-    color: "#5bd08a",
+    color: "#eaeae8",
     tagline: "Najdi a přines",
   },
 ];
@@ -63,21 +63,24 @@ const ZNELKA_TIME_LIMIT = 15;
 
 /* ---- HLEDEJ: společná pravidla, příprava a bezpečnost ---- */
 
-/** Veřejná pravidla — vidí je i projektor. */
+/** Veřejná pravidla — vidí je i projektor. Krátce, bez detailů. */
 const HLEDEJ_RULES = [
-  "Hledá jen tým na tahu — klidně se rozdělte.",
-  "Hledat můžete v chatě i v jejím bezpečném okolí.",
-  "Musíte být zpátky před vypršením času.",
+  "Hraje celý tým — klidně se rozdělte.",
+  "Hledat můžete v chatě i v bezpečném okolí.",
+  "Musíte být zpátky před koncem času.",
+  "Nic neničte a nevstupujte do soukromých prostor.",
+  "Půjčené věci po hře vraťte na místo.",
 ];
 
 const HLEDEJ_PREPARATION = [
   "Vymezit týmům, kam smí (chata + bezprostřední okolí).",
   "Mít volný průchod — nikdo nemá překážet v cestě.",
+  "Mít po ruce stopky v aplikaci a přehled o tom, kdo se vrátil.",
 ];
 
 const HLEDEJ_SAFETY = [
   "Nelézt do zamčených ani soukromých prostor.",
-  "Neničit zařízení chaty a nebrat věci cizím lidem.",
+  "Neničit zařízení chaty a nebrat věci cizím lidem bez dovolení.",
   "Nelézt na nebezpečná místa — ani kvůli bodům.",
 ];
 
@@ -628,20 +631,21 @@ export const QUESTIONS: Question[] = [
     categoryId: "hledej",
     points: 100,
     type: "search",
-    title: "PŘEŽITÍ",
-    prompt: "Přineste něco, co by vám pomohlo přežít noc venku.",
-    instructions: [...HLEDEJ_RULES, "Po návratu máte 10 sekund na vysvětlení."],
+    title: "NĚCO ŽLUTÉHO",
+    prompt: "Přineste něco žlutého.",
+    instructions: [...HLEDEJ_RULES, "Stačí jeden jasně žlutý předmět za celý tým."],
     timeLimit: 45,
     moderator: {
       preparation: HLEDEJ_PREPARATION,
       flow: [
         "Přečti zadání a spusť 45 s.",
-        "Tým se může rozdělit, ale musí být zpátky před koncem času.",
-        "Po návratu nech tým 10 sekund vysvětlit, k čemu předmět je.",
+        "Tým se může rozdělit, ale musí být zpátky včas.",
+        "Po návratu se podívej na přinesený předmět.",
       ],
       evaluation: [
-        "Stačí rozumně obhajitelné využití — nemusí to být dokonalé.",
-        "SPLNĚNO +100 · NESPLNĚNO nebo nestihnou čas −50.",
+        "Stačí JEDEN validní žlutý předmět za celý tým.",
+        "U hraničních odstínů rozhoduješ ty — buď spíš velkorysý.",
+        "SPLNĚNO +100 · nestihnou čas nebo předmět není žlutý −50.",
       ],
       safety: HLEDEJ_SAFETY,
     },
@@ -651,29 +655,27 @@ export const QUESTIONS: Question[] = [
     categoryId: "hledej",
     points: 200,
     type: "search",
-    title: "ZOMBIE APOKALYPSA",
-    prompt:
-      "Přineste něco, co nebylo vyrobené jako zbraň, ale vzali byste si to do zombie apokalypsy.",
+    title: "OBDÉLNÍK PRO KAŽDÉHO",
+    prompt: "Přineste každý věc, která má tvar obdélníku.",
     instructions: [
       ...HLEDEJ_RULES,
-      "Po návratu máte 10 sekund na obhajobu.",
-      "S předmětem se nemává po lidech.",
+      "Každý člen týmu přinese vlastní předmět.",
+      "Předměty nemusí být stejné.",
     ],
     timeLimit: 60,
     moderator: {
       preparation: HLEDEJ_PREPARATION,
       flow: [
         "Přečti zadání a spusť 60 s.",
-        "Po návratu nech tým 10 sekund obhájit výběr.",
+        "Po návratu projdi tým člověk po člověku.",
       ],
       evaluation: [
-        "Předmět nesmí být vyrobený jako zbraň.",
-        "SPLNĚNO +200 · NESPLNĚNO −100.",
+        "KAŽDÝ hrající člen týmu musí mít vlastní předmět.",
+        "Stačí převážně obdélníkový tvar — rozumně obhajitelný.",
+        "SPLNĚNO +200 · někdo nemá předmět nebo nestihnou čas −100.",
       ],
-      safety: [
-        ...HLEDEJ_SAFETY,
-        "Předmět se nesmí nebezpečně používat ani jím máchat po lidech.",
-      ],
+      reminders: ["Zkontroluj KAŽDÉHO člena týmu."],
+      safety: HLEDEJ_SAFETY,
     },
   },
   {
@@ -681,26 +683,36 @@ export const QUESTIONS: Question[] = [
     categoryId: "hledej",
     points: 300,
     type: "search",
-    title: "JINÉ VYUŽITÍ",
-    prompt:
-      "Přineste něco, co dokážete použít úplně jinak, než k čemu to bylo původně vyrobené.",
+    title: "SPADLO ZE STROMU",
+    prompt: "Přineste každý jiný přírodní předmět, který spadl ze stromu.",
     instructions: [
       ...HLEDEJ_RULES,
-      "Po návratu řeknete původní využití a předvedete to nové.",
+      "Každý přinese JINÝ druh předmětu.",
+      "Předmět už musí ležet na zemi.",
+      "Nic netrhejte ani nelámejte.",
     ],
-    timeLimit: 75,
+    timeLimit: 90,
     moderator: {
-      preparation: HLEDEJ_PREPARATION,
+      preparation: [
+        ...HLEDEJ_PREPARATION,
+        "Zkontrolovat, že je venku bezpečné a osvětlené místo na hledání.",
+      ],
       flow: [
-        "Přečti zadání a spusť 75 s.",
-        "Po návratu musí tým říct původní využití.",
-        "Potom musí ukázat nebo vysvětlit nové kreativní využití.",
+        "Přečti zadání a spusť 90 s.",
+        "Hledá se venku u chaty a v bezpečném okolí.",
+        "Po návratu projdi tým člověk po člověku a porovnej předměty.",
       ],
       evaluation: [
-        "Musí zaznít obojí — původní i nové využití.",
-        "SPLNĚNO +300 · NESPLNĚNO −150.",
+        "Příklady (NEŘÍKAT předem, moc by napovídaly): šiška, kus kůry, zajímavý list, spadaná větev.",
+        "KAŽDÝ člen musí přinést JINÝ druh předmětu — dva stejné listy neuznávej.",
+        "Předmět musel už ležet na zemi.",
+        "SPLNĚNO +300 · někdo nemá, předměty se opakují nebo nestihnou čas −150.",
       ],
-      safety: HLEDEJ_SAFETY,
+      reminders: ["Zkontroluj KAŽDÉHO člena týmu a že se předměty neopakují."],
+      safety: [
+        ...HLEDEJ_SAFETY,
+        "Netrhat listy, nelámat větve, nestrhávat kůru — nic živého se nepoškozuje.",
+      ],
     },
   },
   {
@@ -708,29 +720,30 @@ export const QUESTIONS: Question[] = [
     categoryId: "hledej",
     points: 400,
     type: "search",
-    title: "PRODEJ ZA 1 000 Kč",
-    prompt:
-      "Přineste něco z chaty nebo jejího okolí, co byste nám dokázali prodat za 1 000 Kč.",
+    title: "ROZTÁHNOUT NEBO ZMÁČKNOUT",
+    prompt: "Přineste každý věc, která se dá roztáhnout nebo zmáčknout.",
     instructions: [
       ...HLEDEJ_RULES,
-      "Po návratu máte 20 sekund na prodejní pitch.",
+      "Každý člen týmu přinese vlastní předmět.",
+      "Po návratu každý krátce ukáže, jak jeho předmět funguje.",
     ],
     timeLimit: 90,
     moderator: {
       preparation: HLEDEJ_PREPARATION,
       flow: [
         "Přečti zadání a spusť 90 s.",
-        "Po návratu dej týmu 20 sekund na sales pitch.",
+        "Po návratu nech KAŽDÉHO člena krátce předvést jeho předmět.",
       ],
       evaluation: [
-        "Nehodnotí se skutečná cena předmětu, ale kreativita pitche.",
-        "Splněno = přinesou předmět v limitu a odprezentují pitch.",
-        "SPLNĚNO +400 · odmítnou / nestihnou / neudělají pitch −200.",
-        "Rozhodnutí moderátora je finální.",
+        "Předmět musí jít bezpečně roztáhnout NEBO zmáčknout / stlačit.",
+        "Nemusí být elastický — stačí, že jde tvar nebo objem rozumně změnit.",
+        "Musí to předvést, ne jen tvrdit.",
+        "SPLNĚNO +400 · někdo nemá validní předmět nebo nestihnou čas −200.",
       ],
-      safety: HLEDEJ_SAFETY,
+      reminders: ["Zkontroluj KAŽDÉHO člena týmu — každý musí předmět ukázat."],
+      safety: [...HLEDEJ_SAFETY, "Nic se nepoškozuje ani nerozbíjí kvůli předvedení."],
     },
-  },
+  }
 ];
 
 // ===== Odvozené mapy (needitovat) =====

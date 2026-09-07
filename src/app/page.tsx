@@ -15,6 +15,13 @@ function subscribeToStorage(onChange: () => void) {
   return () => window.removeEventListener("storage", onChange);
 }
 
+const LINK_BASE =
+  "flex items-center justify-center gap-2 rounded-full px-8 py-4 font-display text-lg transition";
+const LINK_PRIMARY =
+  "bg-accent text-on-accent glow-orange hover:bg-accent-strong";
+const LINK_SECONDARY =
+  "border border-line bg-surface hover:border-accent/50 hover:bg-elevated";
+
 export default function LandingPage() {
   const saveExists = useSyncExternalStore(
     subscribeToStorage,
@@ -32,29 +39,19 @@ export default function LandingPage() {
 
       <div className="flex w-full max-w-sm flex-col gap-3">
         {saveExists && (
-          <Link
-            href="/host?continue=1"
-            className="flex items-center justify-center gap-2 rounded-2xl bg-accent px-8 py-4 font-display text-lg tracking-wide text-black transition hover:bg-accent-strong"
-          >
+          <Link href="/host?continue=1" className={`${LINK_BASE} ${LINK_PRIMARY}`}>
             <RotateCcw size={20} />
             POKRAČOVAT VE HŘE
           </Link>
         )}
         <Link
           href="/host"
-          className={
-            saveExists
-              ? "flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-8 py-4 font-display text-lg tracking-wide transition hover:bg-elevated"
-              : "flex items-center justify-center gap-2 rounded-2xl bg-accent px-8 py-4 font-display text-lg tracking-wide text-black transition hover:bg-accent-strong"
-          }
+          className={`${LINK_BASE} ${saveExists ? LINK_SECONDARY : LINK_PRIMARY}`}
         >
           <Play size={20} />
           MODEROVAT HRU
         </Link>
-        <Link
-          href="/display"
-          className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-8 py-4 font-display text-lg tracking-wide transition hover:bg-elevated"
-        >
+        <Link href="/display" className={`${LINK_BASE} ${LINK_SECONDARY}`}>
           <MonitorPlay size={20} />
           REŽIM PROJEKTORU
         </Link>

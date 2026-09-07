@@ -144,7 +144,7 @@ function TeamEditorCard({ team }: { team: Team }) {
           onBlur={commitName}
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           aria-label={`Název týmu ${team.name}`}
-          className="w-full rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-bold outline-none transition focus:border-line focus:bg-elevated"
+          className="w-full rounded-xl border border-transparent bg-transparent px-2 py-1 text-lg font-bold outline-none transition focus:border-line focus:bg-elevated"
         />
       </div>
       <label className="mt-3 block">
@@ -163,7 +163,7 @@ function TeamEditorCard({ team }: { team: Team }) {
           onBlur={commitPlayers}
           rows={2}
           placeholder="např. Petra, Honza, Míša…"
-          className="w-full resize-none rounded-lg border border-line bg-elevated px-2.5 py-2 text-sm outline-none transition focus:border-accent/60"
+          className="w-full resize-none rounded-xl border border-line bg-elevated px-2.5 py-2 text-sm outline-none transition focus:border-accent/60"
         />
       </label>
     </div>

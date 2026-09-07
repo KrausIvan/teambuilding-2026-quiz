@@ -1,6 +1,7 @@
 "use client";
 
 import { BoardGrid } from "@/components/common/BoardGrid";
+import { SmworksLogo } from "@/components/common/BrandLogo";
 import { Scoreboard } from "@/components/common/Scoreboard";
 import { ROUNDS_TOTAL } from "@/content/config";
 import { activeBenches, getBoard, getCurrentTeam } from "@/lib/selectors";
@@ -17,11 +18,11 @@ export function DisplayBoard({ state }: { state: GameState }) {
   return (
     <div className="flex h-full flex-col gap-4 p-6">
       <header className="flex items-center gap-4">
-        <div className="flex items-baseline gap-2">
-          <span className="text-sm font-bold tracking-[0.35em] text-ink-dim">
-            SMWORKS
+        <div className="flex items-center gap-2.5">
+          <SmworksLogo className="h-[clamp(26px,2.6vh,38px)]" />
+          <span className="font-display text-[clamp(1.1rem,2.8vh,1.9rem)] text-accent">
+            RISKuj
           </span>
-          <span className="font-display text-2xl tracking-wide text-accent">RISKuj</span>
         </div>
 
         {team && (

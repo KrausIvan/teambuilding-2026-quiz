@@ -39,7 +39,7 @@ export function DisplayQuestion({ state }: { state: GameState }) {
           </div>
           <div
             className="font-display text-[clamp(2.2rem,6vh,4.2rem)] leading-none text-accent"
-            style={{ textShadow: "0 0 30px rgba(245,181,63,0.4)" }}
+            style={{ textShadow: "0 0 30px rgba(252,79,0,0.4)" }}
           >
             {q.points}
           </div>
@@ -121,7 +121,7 @@ function AnswerReveal({ question }: { question: PublicQuestionView }) {
             ? "text-[clamp(2.2rem,7.5vh,5rem)]"
             : "text-[clamp(2.6rem,9vh,6.5rem)]",
         )}
-        style={{ textShadow: "0 0 50px rgba(245,181,63,0.45)" }}
+        style={{ textShadow: "0 0 50px rgba(252,79,0,0.45)" }}
       >
         {question.answer ?? "—"}
       </div>

@@ -3,7 +3,11 @@
 import { Check, ExternalLink, Loader2, X as XIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Modal } from "@/components/common/Modal";
-import { PRE_EVENT_ITEMS, PUBLIC_RULES } from "@/content/config";
+import {
+  FINAL_CONSEQUENCES,
+  PRE_EVENT_ITEMS,
+  PUBLIC_RULES,
+} from "@/content/config";
 import { MINIGAMES } from "@/content/minigames";
 import { useHost } from "@/lib/host-context";
 import {
@@ -61,7 +65,7 @@ function RulesGuideInner({ onClose }: { onClose: () => void }) {
             key={id}
             onClick={() => setTab(id)}
             className={cn(
-              "rounded-lg border px-3 py-1.5 text-xs font-bold tracking-wider transition",
+              "rounded-full border px-3 py-1.5 text-xs font-bold tracking-wider transition",
               tab === id
                 ? "border-accent bg-accent/15 text-accent"
                 : "border-line text-ink-dim hover:text-ink",
@@ -234,6 +238,37 @@ function RulesTab() {
         ))}
       </Section>
 
+      <Section title="PRE-GAME — NAJDI SI SVŮJ TÝM">
+        <Li>Každý dostane jednu samolepku s obrázkem. Skupiny jsou 4 archetypy.</Li>
+        <Li>
+          <b className="text-danger">Hráči nesmí mluvit</b> — obrázky si ale ukazovat
+          SMÍ. To je celá pointa.
+        </Li>
+        <Li>Neříkej názvy skupin ani slovo „archetyp“, dokud týmy nesedí pohromadě.</Li>
+        <Li>
+          Až vzniknou 4 správné skupiny, klikni <b>ZOBRAZIT TÝMY</b> — teprve tím se
+          archetypy odhalí i na projektoru.
+        </Li>
+        <Li>Kapitány řeš fyzicky, aplikace je nepotřebuje.</Li>
+      </Section>
+
+      <Section title="PO HŘE — ODMĚNY & NÁSLEDKY">
+        <Li>
+          <b className="text-accent">1. místo</b> — {FINAL_CONSEQUENCES.winner.text}{" "}
+          <span className="text-ink-dim">({FINAL_CONSEQUENCES.winner.note})</span>
+        </Li>
+        <Li>
+          <b className="text-danger">Poslední místo</b> — {FINAL_CONSEQUENCES.last.text}{" "}
+          <span className="text-ink-dim">({FINAL_CONSEQUENCES.last.note})</span>
+        </Li>
+        <Li>{FINAL_CONSEQUENCES.neutral}</Li>
+        <Li>
+          Následky <b>nejsou body</b> — do skóre se nijak nepromítají a ukážou se až
+          po odhalení celého pořadí.
+        </Li>
+        <Li>Při remíze se nevyhlašují — nejdřív vyřeš tie-break.</Li>
+      </Section>
+
       <Section title="JAK SE HRAJE (pro hráče)">
         <Li>
           Promítneš v pre-game krokem <b>JAK SE HRAJE</b>; klidně přečti nahlas:
@@ -375,7 +410,14 @@ function ReadinessTab({ assetOk }: { assetOk: Record<string, boolean> }) {
       acc[item.effectiveStatus] = (acc[item.effectiveStatus] ?? 0) + 1;
       return acc;
     },
-    { ready: 0, "pending-ivan": 0, "pending-lea": 0, mock: 0, "missing-asset": 0 },
+    {
+      ready: 0,
+      "pending-ivan": 0,
+      "pending-lea": 0,
+      mock: 0,
+      physical: 0,
+      "missing-asset": 0,
+    },
   );
 
   const problems = effective.filter((i) => i.effectiveStatus !== "ready");

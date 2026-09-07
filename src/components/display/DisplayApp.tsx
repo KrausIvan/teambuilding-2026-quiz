@@ -52,7 +52,7 @@ export default function DisplayApp() {
         onClick={toggleFullscreen}
         aria-label="Fullscreen"
         title="Fullscreen (F)"
-        className="absolute bottom-3 right-3 z-[90] rounded-lg p-2 text-ink-dim opacity-20 transition hover:bg-white/10 hover:opacity-100"
+        className="absolute bottom-3 right-3 z-[90] rounded-full p-2 text-ink-dim opacity-20 transition hover:bg-white/10 hover:opacity-100"
       >
         <Maximize size={18} />
       </button>

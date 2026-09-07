@@ -118,6 +118,49 @@ export function getPodiumReveal(state: GameState): PodiumReveal {
   };
 }
 
+export interface FinalConsequences {
+  /** true = pořadí je jednoznačné a následky lze vyhlásit. */
+  available: boolean;
+  winner: Team | null;
+  last: Team | null;
+  lastRank: number;
+  /** Proč se následky ještě nezobrazují (jen pro hosta). */
+  blockedReason?: string;
+}
+
+/**
+ * Fyzické odměny/tresty podle celkového pořadí. Nikdy nemění skóre.
+ * Při remíze na 1. nebo posledním místě se nezobrazí — pořadí musí být jasné.
+ */
+export function getFinalConsequences(state: GameState): FinalConsequences {
+  const standings = getStandings(state);
+  if (standings.length === 0) {
+    return { available: false, winner: null, last: null, lastRank: 0 };
+  }
+  const lastRank = Math.max(...standings.map((s) => s.rank));
+  const winners = standings.filter((s) => s.rank === 1);
+  const lasts = standings.filter((s) => s.rank === lastRank);
+
+  if (winners.length > 1 || lasts.length > 1) {
+    return {
+      available: false,
+      winner: null,
+      last: null,
+      lastRank,
+      blockedReason:
+        winners.length > 1
+          ? "Remíza na 1. místě — nejdřív vyřešte tie-break."
+          : "Remíza na posledním místě — nejdřív vyřešte tie-break.",
+    };
+  }
+  return {
+    available: true,
+    winner: winners[0].team,
+    last: lasts[0].team,
+    lastRank,
+  };
+}
+
 export function activeBenches(state: GameState): BenchPenalty[] {
   return state.benches.filter((b) => b.untilRound >= state.currentRound);
 }
@@ -173,7 +216,7 @@ export function getPublicQuestion(state: GameState): PublicQuestionView | null {
   const revealed = state.questionPhase === "answer";
   return {
     categoryLabel: cat?.label ?? q.categoryId,
-    categoryColor: cat?.color ?? "#f5b53f",
+    categoryColor: cat?.color ?? "#fc4f00",
     points: q.points,
     type: q.type,
     prompt: q.prompt,

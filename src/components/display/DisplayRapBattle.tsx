@@ -28,12 +28,12 @@ export function DisplayRapBattle({ battle }: { battle: PublicRapBattleView }) {
     <div className="flex h-full flex-col p-8">
       <header className="flex items-start gap-6">
         <div className="animate-slide-up">
-          <div className="font-display text-[clamp(1.4rem,3.6vh,2.6rem)] tracking-wide text-[#f4728c]">
+          <div className="font-display text-[clamp(1.4rem,3.6vh,2.6rem)] tracking-wide text-[#fff6ec]">
             TRAPÁRNY
           </div>
           <div
             className="font-display text-[clamp(2.2rem,6vh,4.2rem)] leading-none text-accent"
-            style={{ textShadow: "0 0 30px rgba(245,181,63,0.4)" }}
+            style={{ textShadow: "0 0 30px rgba(252,79,0,0.4)" }}
           >
             {battle.points}
           </div>
@@ -44,7 +44,7 @@ export function DisplayRapBattle({ battle }: { battle: PublicRapBattleView }) {
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-7 text-center">
         <div
           className="font-display text-[clamp(2.4rem,8vh,5.5rem)] leading-none animate-zoom-big"
-          style={{ textShadow: "0 0 55px rgba(244,114,140,0.45)" }}
+          style={{ textShadow: "0 0 55px rgba(255,246,236,0.45)" }}
         >
           RAP BATTLE
         </div>

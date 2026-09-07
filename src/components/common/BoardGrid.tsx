@@ -71,7 +71,7 @@ export function BoardGrid({ board, onPick, variant, showMock }: BoardGridProps) 
                 )}
                 style={{
                   color: "var(--accent)",
-                  textShadow: "0 0 24px rgba(245,181,63,0.35)",
+                  textShadow: "0 0 24px rgba(252,79,0,0.35)",
                 }}
               >
                 {tile.points}
