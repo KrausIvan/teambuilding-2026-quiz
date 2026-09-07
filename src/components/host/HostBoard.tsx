@@ -114,7 +114,7 @@ export function HostBoard({ setUi }: { setUi: SetHostUi }) {
               <div className="text-[10px] font-bold tracking-[0.25em] text-ink-dim">
                 PO TOMTO KOLE
               </div>
-              <div className="mt-1 font-display text-sm">{minigame.title}</div>
+              <div className="mt-1 text-sm font-semibold">{minigame.title}</div>
               <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-dim">
                 {minigame.owner && <span>vede: {minigame.owner}</span>}
                 {minigame.mock && (

@@ -16,7 +16,7 @@ function subscribeToStorage(onChange: () => void) {
 }
 
 const LINK_BASE =
-  "flex items-center justify-center gap-2 rounded-full px-8 py-4 font-display text-lg transition";
+  "flex items-center justify-center gap-2 rounded-full px-8 py-4 text-lg font-semibold transition";
 const LINK_PRIMARY =
   "bg-accent text-on-accent glow-orange hover:bg-accent-strong";
 const LINK_SECONDARY =

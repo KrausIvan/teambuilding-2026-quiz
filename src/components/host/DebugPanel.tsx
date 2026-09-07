@@ -31,7 +31,7 @@ export function DebugPanel() {
   return (
     <div className="fixed bottom-3 left-3 z-40 text-xs">
       {open ? (
-        <div className="w-64 rounded-xl border border-line bg-elevated p-3 shadow-2xl">
+        <div className="w-64 rounded-xl border border-line bg-elevated p-3 shadow-card">
           <div className="mb-2 flex items-center gap-1.5 font-bold text-warning">
             <Bug size={13} />
             DEBUG

@@ -16,9 +16,9 @@ export function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => 
   const lastUndo = state.past[state.past.length - 1];
 
   return (
-    <aside className="fixed bottom-0 right-0 top-14 z-40 flex w-96 max-w-full flex-col border-l border-line bg-elevated shadow-2xl animate-fade-in">
+    <aside className="fixed bottom-0 right-0 top-14 z-40 flex w-96 max-w-full flex-col border-l border-line bg-elevated shadow-card animate-fade-in">
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <h2 className="font-display text-sm tracking-[0.18em]">HISTORIE</h2>
+        <h2 className="text-sm font-semibold tracking-[0.18em]">HISTORIE</h2>
         <Button
           variant="secondary"
           size="sm"

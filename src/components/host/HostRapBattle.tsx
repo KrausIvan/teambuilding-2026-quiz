@@ -177,7 +177,7 @@ function BattlePairing({
   return (
     <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-3">
       <TeamChip team={challenger} active={phase === "challenger-turn"} role="CHALLENGER" />
-      <span className="font-display text-xs text-ink-dim">VS</span>
+      <span className="text-xs font-semibold text-ink-dim">VS</span>
       {opponent ? (
         <TeamChip team={opponent} active={phase === "opponent-turn"} role="OPPONENT" />
       ) : (

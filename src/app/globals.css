@@ -16,14 +16,18 @@
   --brand-light-gray: #eaeae8;
   --brand-pure-black: #000000;
 
-  /* Odstupňování oranžové — vlastní rampa SMWORKS (kroky 600/400/200/50). */
+  /* NEPUBLIKOVANÉ. Odstupňování oranžové existuje jen v zakomentované,
+     nerenderované části brand webu (kroky 600/400/200/50). Publikovaná
+     paleta má jedinou chromatickou barvu. Rozhodnutí projektu: používáme
+     rampu tam, kde hra potřebuje rozlišit více entit než jedna barva unese. */
   --brand-orange-400: #ff8b32;
   --brand-orange-200: #ffd4a5;
   --brand-orange-50: #fff6ec;
 
-  /* Efektová žlutá. Na publikované paletě není — pochází z rozpracované
-     části brand webu a z brandbooku, kde je popsaná jako pouze světelný
-     highlight uvnitř oranžových přechodů a blurů. Nikdy na text ani plochy. */
+  /* NEPUBLIKOVANÉ. Na publikované paletě brand webu žlutá vůbec není —
+     existuje jen v témže nerenderovaném draftu. Rozhodnutí projektu:
+     používáme ji výhradně jako světelný efekt uvnitř oranžových přechodů
+     a blurů, nikdy jako samostatnou barvu textu nebo plochy. */
   --brand-yellow: #ffc842;
   --brand-yellow-grad: #ffbf2b; /* koncový stop brandového přechodu */
 
@@ -32,21 +36,23 @@
   --surface: var(--brand-black-ii);
   --surface-elevated: var(--brand-dark-gray);
   --surface-deep: var(--brand-pure-black);
-  --text-primary: var(--brand-white);
-  --text-secondary: rgba(255, 255, 255, 0.6);
+  /* Brand páruje na tmavém podkladu bílou na 92 %, ne čistou —
+     čistá bílá zůstává pro předěly a kresbu loga. */
+  --text-primary: rgba(255, 255, 255, 0.92);
+  --text-secondary: rgba(255, 255, 255, 0.62);
   --accent: var(--brand-orange);
   --accent-strong: var(--brand-orange-400); /* hover — oranžová se „rozsvítí“ */
   /* Text na oranžové ploše: brand web páruje #131313, nikoli bílou. */
   --on-accent: var(--brand-black);
   /* Bílá se dle brandu používá i pro „čisté předěly“. */
-  --line: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.1);
 
-  /* Funkční barvy skóre. Brand je nedefinuje (má jen oranžovou
-     + efektovou žlutou), pro hru je ale nutné odlišit správně/špatně.
-     Držíme je mimo oranžový odstín, aby s akcentem nesplývaly. */
+  /* Funkční barvy. Brand žádné nepublikuje — jsou to rozhodnutí projektu.
+     Hra potřebuje odlišit správně/špatně a upozornění, a musí je odlišit
+     i od akcentu, jinak „varování“ vypadá stejně jako běžný zvýrazněný prvek. */
   --danger: #ff2e4c;
   --success: #2fd07a;
-  --warning: var(--brand-orange);
+  --warning: #ffb020;
 
   /* „Zem je láva“ — odvozeno z brandové oranžové. */
   --lava-deep: #130505;
@@ -60,6 +66,7 @@
   /* --- světelné efekty, přesně dle CSS brand webu --- */
   --glow-orange: 0 0 0 2px rgba(252, 79, 0, 0.18), 0 10px 26px rgba(252, 79, 0, 0.22);
   --glow-focus: 0 0 0 3px rgba(252, 79, 0, 0.25);
+  --shadow-card: 0 18px 55px rgba(0, 0, 0, 0.35);
 }
 
 @theme inline {
@@ -91,6 +98,11 @@
   --radius-4xl: var(--r-outer);
   --radius-inner: var(--r-inner);
   --radius-outer: var(--r-outer);
+  /* Tailwind má vlastní základní --radius (0.25 rem); bez tohohle
+     řádku by `rounded` vyrobilo skoro ostrý roh. */
+  --radius: var(--r-inner);
+
+  --shadow-card: var(--shadow-card);
 
   --font-sans: var(--font-zalando-sans), ui-sans-serif, system-ui, "Segoe UI",
     Arial, sans-serif;
@@ -168,8 +180,10 @@ body {
   background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);
-  /* Zalando Sans se dle brandu používá v řezech 500 / 600 / 700. */
-  font-weight: 500;
+  /* Brand web sází body bez deklarované váhy (= 400), delší texty na 300
+     a `strong` na 600. Čipy 500/600/700 na kartě písma jsou přepínatelná
+     ukázka řezů, ne pravidlo pro běžný text. */
+  font-weight: 400;
   overflow-x: hidden;
 }
 
@@ -179,18 +193,19 @@ b {
 }
 
 /* Titulkové písmo značky. Staff Wide má jediný řez — Bold.
-   Brand web sází velké nadpisy se záporným prostrkáním -0.02em. */
-.font-display {
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
+   V @layer components, aby ho Tailwind utility mohly přebít.
+   Záporné prostrkání ZDE ZÁMĚRNĚ NENÍ: brand ho deklaruje jen na
+   titulku ve velikosti 6 rem, kdežto h1–h3 sází Staff Wide bez něj.
+   Na displejové velikosti se přidává třídou `tracking-display`. */
+@layer components {
+  .font-display {
+    font-weight: 700;
+  }
 
-/* Zalando Sans Extended — mezistupeň hierarchie pro výraznější nadpisy,
-   kde nechceme sáhnout po dominantním titulkovém písmu. */
-.font-expanded {
-  font-family: var(--font-sans);
-  font-variation-settings: "wdth" 118;
-  font-weight: 700;
+  /* Optická korekce pro opravdu velké titulky (brand: -0.02em @ 6rem). */
+  .tracking-display {
+    letter-spacing: -0.02em;
+  }
 }
 
 /* Oranžová záře — hodnoty 1:1 z CSS brand webu. Jako utilita, protože
@@ -219,18 +234,6 @@ b {
   );
 }
 
-/* Zaoblené podtržení nadpisu — zjednodušená podoba motivu buttonu.
-   Neuzavřený tvar, aby se nepletl se skutečně klikatelným prvkem. */
-.brand-underline::after {
-  content: "";
-  display: block;
-  width: 56px;
-  height: 5px;
-  margin-top: 10px;
-  border-radius: 9999px;
-  background: linear-gradient(130deg, var(--brand-orange) 15%, var(--brand-yellow-grad) 100%);
-}
-
 /* jemný filmový noise přes celou aplikaci */
 body::after {
   content: "";
@@ -251,14 +254,14 @@ body::after {
   transition-duration: 0.001s !important;
 }
 
+/* Prstenec kopíruje vlastní zaoblení prvku — nesmí přebít pill tlačítka. */
 :focus-visible {
   outline: none;
   box-shadow: var(--glow-focus);
-  border-radius: var(--r-inner);
 }
 
 ::selection {
-  background: rgba(252, 79, 0, 0.4);
+  background: var(--brand-orange);
   color: var(--brand-white);
 }
 

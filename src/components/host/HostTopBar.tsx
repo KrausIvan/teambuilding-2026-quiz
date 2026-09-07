@@ -32,7 +32,11 @@ export function HostTopBar({ setUi }: { setUi: SetHostUi }) {
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface/70 px-4 backdrop-blur">
-      <div className="flex items-center gap-2">
+      {/* Vědomá odchylka: logomanuál žádá min. 54 px výšky a ochrannou zónu
+          1b, což se do operátorské lišty nevejde. Držíme 26 px — stejnou
+          velikost, jakou má logo v hlavičce samotného smworks.cz — a
+          dopřáváme mu aspoň vodorovný odstup. */}
+      <div className="flex items-center gap-4 pr-4">
         <SmworksLogo className="h-[26px]" />
         <span className="font-display text-lg text-accent">RISKuj</span>
       </div>

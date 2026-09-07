@@ -24,8 +24,9 @@ const LOGO_VIEWBOX = "441.35 176.63 1037.42 143.58";
 /** Kresba symbolu bez volného plátna — poměr 1.492 : 1. */
 const MARK_VIEWBOX = "142.88 178.2 214.22 143.58";
 
-/** Ochranná zóna dle logomanuálu: x = 1b, kde b je výška symbolu. */
-export const LOGO_CLEAR_SPACE_EM = 1;
+/* Ochranná zóna dle logomanuálu: x = 1b, kde b je výška symbolu — a ta
+   se rovná výšce kresby loga. Protože výšku nastavuje volající, drží se
+   zóna odsazením na místě použití (viz HostTopBar, DisplayBoard, BrandHero). */
 
 export function SmworksLogo({ className }: { className?: string }) {
   return (

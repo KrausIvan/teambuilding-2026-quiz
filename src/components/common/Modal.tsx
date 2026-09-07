@@ -29,13 +29,13 @@ export function Modal({ open, onClose, title, children, wide, locked }: ModalPro
       />
       <div
         className={cn(
-          "relative max-h-[92vh] w-full overflow-y-auto thin-scroll rounded-2xl border border-line bg-elevated shadow-2xl animate-pop-in",
+          "relative max-h-[92vh] w-full overflow-y-auto thin-scroll rounded-2xl border border-line bg-elevated shadow-card animate-pop-in",
           wide ? "max-w-3xl" : "max-w-lg",
         )}
       >
         {(title || (!locked && onClose)) && (
           <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-elevated/95 px-5 py-3 backdrop-blur">
-            <h2 className="font-display text-sm tracking-[0.18em] text-ink">
+            <h2 className="text-sm font-semibold tracking-[0.18em] text-ink">
               {title ?? ""}
             </h2>
             {!locked && onClose && (

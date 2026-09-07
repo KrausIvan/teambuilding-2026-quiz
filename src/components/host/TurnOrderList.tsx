@@ -47,7 +47,7 @@ export function TurnOrderList({ compact }: { compact?: boolean }) {
               )}
             >
               <GripVertical size={14} className="cursor-grab text-ink-dim" />
-              <span className="w-5 text-center font-display text-sm text-ink-dim">
+              <span className="w-5 text-center text-sm font-semibold text-ink-dim">
                 {i + 1}.
               </span>
               <span className="size-2.5 rounded-full" style={{ background: team.color }} />

@@ -190,7 +190,7 @@ export function HostQuestion() {
                 href={primaryLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-semibold text-on-accent transition hover:bg-accent-strong"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 text-base font-semibold text-on-accent transition hover:bg-accent-strong"
                 title={primaryLink.note ?? primaryLink.label}
               >
                 <Volume2 size={18} />

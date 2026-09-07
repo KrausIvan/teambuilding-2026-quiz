@@ -19,7 +19,7 @@ export function DisplayBoard({ state }: { state: GameState }) {
     <div className="flex h-full flex-col gap-4 p-6">
       <header className="flex items-center gap-4">
         <div className="flex items-center gap-2.5">
-          <SmworksLogo className="h-[clamp(26px,2.6vh,38px)]" />
+          <SmworksLogo className="h-[clamp(54px,3.4vh,64px)]" />
           <span className="font-display text-[clamp(1.1rem,2.8vh,1.9rem)] text-accent">
             RISKuj
           </span>

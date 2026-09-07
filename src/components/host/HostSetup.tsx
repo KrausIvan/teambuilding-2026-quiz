@@ -53,7 +53,7 @@ export function HostSetup() {
 
         <aside className="flex flex-col gap-4">
           <div className="rounded-2xl border border-line bg-surface p-4">
-            <h2 className="mb-3 font-display text-sm tracking-[0.18em] text-ink-dim">
+            <h2 className="mb-3 text-sm font-semibold tracking-[0.18em] text-ink-dim">
               POŘADÍ TÝMŮ
             </h2>
             <div className="mb-3 flex flex-col gap-2">

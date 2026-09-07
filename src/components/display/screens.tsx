@@ -39,11 +39,12 @@ export function DisplayIdle({ waiting }: { waiting?: boolean }) {
 export function BrandHero() {
   return (
     <div className="relative flex flex-col items-center text-center">
-      <SmworksLogo className="relative z-10 h-[clamp(26px,3.4vh,42px)]" />
+      {/* min. výška 54 px + ochranná zóna 1b (= jedna výška loga) */}
+      <SmworksLogo className="relative z-10 mb-[54px] h-[clamp(54px,5vh,72px)]" />
       <div className="relative mt-[0.35em]">
         {/* světelný blur pod titulkem — nahrazuje doslovné podtržení */}
         <div className="brand-blur bottom-[-14%] left-1/2 h-[46%] w-[78%] -translate-x-1/2 opacity-80" />
-        <div className="relative font-display text-[clamp(4rem,18vh,11rem)] leading-none text-accent animate-marquee-glow">
+        <div className="relative font-display tracking-display text-[clamp(4rem,18vh,11rem)] leading-none text-accent animate-marquee-glow">
           RISKuj
         </div>
       </div>

@@ -115,12 +115,12 @@ export function HostMinigame() {
     <div className="flex h-full gap-4 p-4">
       <section className="min-w-0 flex-1 overflow-y-auto thin-scroll rounded-2xl border border-line bg-surface p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold tracking-widest text-on-accent">
+          <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold tracking-widest text-on-accent">
             MINIHRA {state.currentRound}
           </span>
           <span className="font-display text-2xl">{mg.title}</span>
           {mg.subtitle && (
-            <span className="font-display text-sm tracking-widest text-ink-dim">
+            <span className="text-sm font-semibold tracking-widest text-ink-dim">
               {mg.subtitle}
             </span>
           )}
